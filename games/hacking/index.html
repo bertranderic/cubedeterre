@@ -57,6 +57,13 @@
             </div>
 
             <div class="flex items-center space-x-2 sm:space-x-3">
+                <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)">
+                <button onclick="document.getElementById('import-file-input').click()" 
+                        title="Importer des découvertes depuis un fichier JSON"
+                        class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-mono text-slate-300 bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-slate-600 transition-all">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-cyberEmerald"></i>
+                    <span class="hidden sm:inline">Importer JSON</span>
+                </button>
                 <button onclick="exportDiscoveries()" 
                         title="Exporter vos découvertes en JSON"
                         class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-mono text-slate-300 bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-slate-600 transition-all">
@@ -622,6 +629,86 @@ config.mode; // Log automatiquement "[Lecture] mode"`,
             downloadAnchor.click();
             downloadAnchor.remove();
             showToast("Export JSON téléchargé !");
+        }
+
+        function handleImportJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+
+                    if (!Array.isArray(parsed)) {
+                        showToast("Format invalide : le fichier JSON doit contenir une liste.");
+                        return;
+                    }
+
+                    const validCategories = ['Python', 'JavaScript', 'Tours de force'];
+                    let importedCount = 0;
+                    let skippedCount = 0;
+
+                    // Parcourir en ordre inverse pour conserver l'ordre chronologique avec unshift
+                    [...parsed].reverse().forEach((entry, index) => {
+                        if (
+                            entry &&
+                            typeof entry.title === 'string' && entry.title.trim() !== '' &&
+                            typeof entry.description === 'string' && entry.description.trim() !== '' &&
+                            typeof entry.code === 'string' && entry.code.trim() !== ''
+                        ) {
+                            const cleanTitle = entry.title.trim();
+                            const cleanCode = entry.code.trim();
+                            const cleanDesc = entry.description.trim();
+                            const cleanCat = validCategories.includes(entry.category) ? entry.category : 'Tours de force';
+                            const cleanTag = (typeof entry.tag === 'string' && entry.tag.trim() !== '') ? entry.tag.trim() : 'Importé';
+
+                            // Vérification anti-doublon sur le titre ou le code exact
+                            const isDuplicate = discoveries.some(
+                                existing => existing.title.toLowerCase() === cleanTitle.toLowerCase() || existing.code.trim() === cleanCode
+                            );
+
+                            if (!isDuplicate) {
+                                discoveries.unshift({
+                                    id: 'import-' + Date.now() + '-' + index,
+                                    title: cleanTitle,
+                                    category: cleanCat,
+                                    tag: cleanTag,
+                                    description: cleanDesc,
+                                    code: cleanCode,
+                                    isCustom: true
+                                });
+                                importedCount++;
+                            } else {
+                                skippedCount++;
+                            }
+                        }
+                    });
+
+                    if (importedCount > 0) {
+                        saveDiscoveries();
+                        renderCards();
+                        const suffix = skippedCount > 0 ? ` (${skippedCount} doublon(s) ignoré(s))` : '';
+                        showToast(`${importedCount} astuce(s) importée(s) avec succès !${suffix}`);
+                    } else if (skippedCount > 0) {
+                        showToast(`Aucune nouveauté : ${skippedCount} doublon(s) déjà présent(s).`);
+                    } else {
+                        showToast("Aucune entrée valide trouvée dans ce fichier JSON.");
+                    }
+                } catch (err) {
+                    showToast("Erreur : fichier JSON corrompu ou illisible.");
+                } finally {
+                    // Réinitialiser l'input pour permettre de réimporter le même fichier si besoin
+                    event.target.value = '';
+                }
+            };
+
+            reader.onerror = function() {
+                showToast("Impossible de lire le fichier sélectionné.");
+                event.target.value = '';
+            };
+
+            reader.readAsText(file);
         }
 
         // =========================================================================
