@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Beau Hacking — L'Art du Code & Astuces</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices élégantes : Inter pour la lecture et JetBrains Mono pour le code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Icônes Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#07090E',
+                        surface: '#0D111A',
+                        surfaceHover: '#131926',
+                        borderSubtle: '#1E2738',
+                        cyberCyan: '#22D3EE',
+                        cyberEmerald: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-obsidian text-slate-200 font-sans antialiased selection:bg-cyberCyan/20 selection:text-cyberCyan min-h-screen flex flex-col">
+
+    <!-- Arrière-plan subtil avec grille minimaliste -->
+    <div class="fixed inset-0 pointer-events-none z-0 opacity-20" 
+         style="background-image: radial-gradient(#22d3ee 0.75px, transparent 0.75px); background-size: 32px 32px;">
+    </div>
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-cyberCyan/5 blur-[120px] rounded-full pointer-events-none z-0"></div>
+
+    <!-- Navigation Supérieure -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-obsidian/80 border-b border-borderSubtle">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyberCyan/20 to-cyberEmerald/20 border border-cyberCyan/40 flex items-center justify-center text-cyberCyan font-mono font-bold shadow-lg shadow-cyberCyan/5">
+                    &lt;/&gt;
+                </div>
+                <div>
+                    <span class="font-semibold text-white tracking-tight text-lg">Le Beau Hacking</span>
+                    <span class="hidden sm:inline-block text-xs font-mono text-cyberEmerald ml-2 px-2 py-0.5 rounded-full bg-cyberEmerald/10 border border-cyberEmerald/20">v2.6 // carnet</span>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="exportDiscoveries()" 
+                        title="Exporter vos découvertes en JSON"
+                        class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-mono text-slate-300 bg-surface hover:bg-surfaceHover border border-borderSubtle hover:border-slate-600 transition-all">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-cyberCyan"></i>
+                    <span class="hidden sm:inline">Exporter JSON</span>
+                </button>
+                <button onclick="scrollToForm()" 
+                        class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-medium text-obsidian bg-gradient-to-r from-cyberCyan to-cyberEmerald hover:opacity-90 transition-all shadow-lg shadow-cyberCyan/10">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Ajouter une astuce</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="relative z-10 flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        <!-- Section Hero & Terminal Interactif -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Présentation -->
+            <div class="lg:col-span-6 space-y-5">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-surface border border-borderSubtle text-xs font-mono text-cyberCyan">
+                    <span class="w-2 h-2 rounded-full bg-cyberEmerald animate-pulse"></span>
+                    <span>L'Art du Code &amp; Tours de Force</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+                    L'élégance pure cachée dans <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyberCyan to-cyberEmerald">quelques lignes.</span>
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                    Bienvenue dans mon laboratoire personnel. Ici, pas de bruit inutile : uniquement la beauté algorithmique, les détournements créatifs en <span class="text-slate-200 font-mono">Python</span> et <span class="text-slate-200 font-mono">JavaScript</span>, les one-liners ingénieux et mes propres découvertes techniques.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-2 text-xs font-mono text-slate-400">
+                    <div class="flex items-center space-x-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-cyberCyan"></i>
+                        <span>Code minimaliste</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <i data-lucide="cpu" class="w-4 h-4 text-cyberEmerald"></i>
+                        <span>Astuces système &amp; DOM</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <i data-lucide="hard-drive" class="w-4 h-4 text-cyan-300"></i>
+                        <span>Sauvegarde locale auto</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal Interactif / Bac à sable -->
+            <div class="lg:col-span-6">
+                <div class="rounded-xl bg-surface border border-borderSubtle shadow-2xl overflow-hidden">
+                    <!-- Barre de fenêtre du terminal -->
+                    <div class="px-4 py-2.5 bg-[#0A0D14] border-b border-borderSubtle flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                            <span class="w-3 h-3 rounded-full bg-slate-700"></span>
+                            <span class="w-3 h-3 rounded-full bg-cyberEmerald/70"></span>
+                            <span class="ml-2 text-xs font-mono text-slate-400">sandbox@beau-hacking:~</span>
+                        </div>
+                        <button onclick="clearTerminal()" class="text-[11px] font-mono text-slate-500 hover:text-slate-300 transition-colors">
+                            effacer
+                        </button>
+                    </div>
+
+                    <!-- Zone de sortie du terminal -->
+                    <div id="terminal-output" class="p-4 h-56 overflow-y-auto font-mono text-xs sm:text-sm space-y-2 text-slate-300 scroll-smooth">
+                        <div class="text-cyberEmerald">Initialisation du bac à sable interactif... OK.</div>
+                        <div class="text-slate-400">Tapez <span class="text-cyberCyan font-semibold">aide</span> pour voir les commandes, <span class="text-cyberCyan font-semibold">astuce</span> pour une pépite aléatoire, ou tapez directement du JavaScript (ex: <span class="text-amber-300">[1,2,3].map(x => x**3)</span>).</div>
+                    </div>
+
+                    <!-- Raccourcis de commandes rapides -->
+                    <div class="px-4 py-2 bg-[#0A0D14]/60 border-t border-borderSubtle flex flex-wrap gap-1.5">
+                        <button onclick="runQuickCmd('aide')" class="px-2 py-0.5 rounded bg-surface hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono text-cyberCyan transition">aide</button>
+                        <button onclick="runQuickCmd('astuce')" class="px-2 py-0.5 rounded bg-surface hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono text-cyberEmerald transition">astuce</button>
+                        <button onclick="runQuickCmd('stats')" class="px-2 py-0.5 rounded bg-surface hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono text-slate-300 transition">stats</button>
+                        <button onclick="runQuickCmd('crypto')" class="px-2 py-0.5 rounded bg-surface hover:bg-surfaceHover border border-borderSubtle text-[11px] font-mono text-purple-300 transition">crypto</button>
+                    </div>
+
+                    <!-- Input du terminal -->
+                    <form id="terminal-form" class="px-4 py-3 bg-[#080B11] border-t border-borderSubtle flex items-center space-x-2">
+                        <span class="text-cyberEmerald font-mono text-sm font-bold">$</span>
+                        <input type="text" id="terminal-input" autocomplete="off" spellcheck="false"
+                               placeholder="Ex: aide, astuce, ou 0.1 + 0.2..."
+                               class="w-full bg-transparent text-slate-100 font-mono text-xs sm:text-sm focus:outline-none placeholder-slate-600">
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barre de Filtrage et Recherche -->
+        <section class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-borderSubtle">
+                <!-- Boutons de filtre -->
+                <div class="flex flex-wrap items-center gap-2" id="filter-buttons">
+                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-cyberCyan/15 text-cyberCyan border border-cyberCyan/40">
+                        Tout (<span id="count-all">0</span>)
+                    </button>
+                    <button data-filter="Python" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-slate-400 border border-borderSubtle hover:text-slate-200">
+                        Python
+                    </button>
+                    <button data-filter="JavaScript" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-slate-400 border border-borderSubtle hover:text-slate-200">
+                        JavaScript
+                    </button>
+                    <button data-filter="Tours de force" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-surface text-slate-400 border border-borderSubtle hover:text-slate-200">
+                        Tours de force
+                    </button>
+                </div>
+
+                <!-- Barre de recherche rapide -->
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Rechercher une pépite..."
+                           class="w-full pl-9 pr-4 py-2 rounded-lg bg-surface border border-borderSubtle text-xs font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyberCyan/60 transition">
+                </div>
+            </div>
+
+            <!-- Grille de Cartes de Découvertes -->
+            <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Les cartes sont injectées dynamiquement par JavaScript -->
+            </div>
+
+            <!-- État vide si aucun résultat -->
+            <div id="empty-state" class="hidden py-16 text-center rounded-xl bg-surface/50 border border-dashed border-borderSubtle space-y-3">
+                <i data-lucide="terminal" class="w-10 h-10 text-slate-600 mx-auto"></i>
+                <p class="font-mono text-sm text-slate-400">Aucune découverte ne correspond à ce filtre.</p>
+                <button onclick="resetFilters()" class="text-xs font-mono text-cyberCyan hover:underline">Réinitialiser les filtres</button>
+            </div>
+        </section>
+
+        <!-- Section Formulaire : Ajouter une Découverte -->
+        <section id="add-section" class="pt-6">
+            <div class="rounded-2xl bg-surface border border-borderSubtle p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-cyberEmerald/5 blur-[80px] rounded-full pointer-events-none"></div>
+
+                <div class="max-w-3xl mx-auto space-y-6 relative z-10">
+                    <div class="space-y-1">
+                        <div class="flex items-center space-x-2 text-cyberEmerald font-mono text-xs">
+                            <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                            <span>NOUVELLE ENTRÉE DANS LE CARNET</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white">Consigner une découverte ou une astuce</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            Vos ajouts sont enregistrés automatiquement dans le stockage local (<code class="text-cyberCyan font-mono">localStorage</code>) de votre navigateur.
+                        </p>
+                    </div>
+
+                    <form id="discovery-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- Titre -->
+                            <div class="sm:col-span-2 space-y-1.5">
+                                <label for="input-title" class="block text-xs font-mono text-slate-300">Titre de la trouvaille *</label>
+                                <input type="text" id="input-title" required
+                                       placeholder="Ex: Serveur HTTP instantané en une ligne"
+                                       class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-borderSubtle text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyberCyan transition">
+                            </div>
+
+                            <!-- Catégorie / Langage -->
+                            <div class="space-y-1.5">
+                                <label for="input-category" class="block text-xs font-mono text-slate-300">Langage / Catégorie *</label>
+                                <select id="input-category"
+                                        class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-borderSubtle text-sm font-mono text-slate-200 focus:outline-none focus:border-cyberCyan transition">
+                                    <option value="Python">Python</option>
+                                    <option value="JavaScript">JavaScript</option>
+                                    <option value="Tours de force">Tours de force</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Tag optionnel -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="sm:col-span-2 space-y-1.5">
+                                <label for="input-desc" class="block text-xs font-mono text-slate-300">Pourquoi c'est élégant ? *</label>
+                                <input type="text" id="input-desc" required
+                                       placeholder="Expliquez brièvement le mécanisme ou la beauté de l'astuce..."
+                                       class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-borderSubtle text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyberCyan transition">
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="input-tag" class="block text-xs font-mono text-slate-300">Étiquette (Tag)</label>
+                                <input type="text" id="input-tag"
+                                       placeholder="Ex: One-liner, DOM, Crypto"
+                                       class="w-full px-3.5 py-2.5 rounded-lg bg-obsidian border border-borderSubtle text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-cyberCyan transition">
+                            </div>
+                        </div>
+
+                        <!-- Extrait de code -->
+                        <div class="space-y-1.5">
+                            <label for="input-code" class="block text-xs font-mono text-slate-300">Extrait de code *</label>
+                            <textarea id="input-code" rows="4" required spellcheck="false"
+                                      placeholder="# Collez votre code élégant ici..."
+                                      class="w-full px-4 py-3 rounded-lg bg-obsidian border border-borderSubtle font-mono text-xs sm:text-sm text-cyberCyan placeholder-slate-600 focus:outline-none focus:border-cyberCyan transition"></textarea>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                            <button type="button" onclick="resetDefaultData()" class="text-xs font-mono text-slate-500 hover:text-rose-400 transition text-left">
+                                Restaurer les exemples d'origine
+                            </button>
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center space-x-2 px-6 py-2.5 rounded-lg font-mono text-xs sm:text-sm font-semibold text-obsidian bg-gradient-to-r from-cyberCyan to-cyberEmerald hover:opacity-95 transition shadow-lg shadow-cyberEmerald/10">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span>Enregistrer dans ma collection</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page minimaliste -->
+    <footer class="relative z-10 border-t border-borderSubtle bg-obsidian/90 py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500">
+            <div>
+                <span class="text-slate-300">Le Beau Hacking</span> — Code considéré comme un art raffiné.
+            </div>
+            <div class="flex items-center space-x-4">
+                <span>Stockage local actif</span>
+                <span class="text-cyberEmerald">● Prêt</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notification Toast (Remplace alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center space-x-2.5 px-4 py-3 rounded-xl bg-surface border border-cyberCyan/40 shadow-2xl text-xs font-mono text-white">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyberEmerald"></i>
+            <span id="toast-message">Action effectuée</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DONNÉES INITIALES : PÉPITES PYTHON, JAVASCRIPT & TOURS DE FORCE
+        // =========================================================================
+        const STORAGE_KEY = 'le_beau_hacking_discoveries_v1';
+
+        const defaultDiscoveries = [
+            {
+                id: 'init-1',
+                title: 'Stéganographie invisible via caractères Unicode',
+                category: 'JavaScript',
+                tag: 'Stéganographie',
+                description: 'Dissimuler un message secret dans une chaîne normale grâce aux espaces de largeur nulle (Zero-Width Characters). Invisible à l’œil nu, lisible par le script.',
+                code: `const encode = (pub, sec) => pub + [...sec].map(c =>
+  c.charCodeAt(0).toString(2).padStart(8,'0')
+   .replace(/0/g,'\\u200B').replace(/1/g,'\\u200C')
+).join('');
+
+const msg = encode("Code propre", "42");
+console.log(msg.length); // 27 caractères pour 11 visibles !`,
+                isCustom: false
+            },
+            {
+                id: 'init-2',
+                title: 'Le Zen de Python caché dans la bibliothèque standard',
+                category: 'Python',
+                tag: 'Easter Egg & XOR',
+                description: 'Le module "this" utilise le chiffrement ROT13 écrit en code volontairement obfusqué pour afficher les 19 aphorismes du beau code.',
+                code: `import this
+
+# Décodage manuel du manifeste caché :
+s = this.s
+d = {chr(i+c): chr((i+13)%26 + c) for c in (65, 97) for i in range(26)}
+print("".join(d.get(c, c) for c in s[:78]))`,
+                isCustom: false
+            },
+            {
+                id: 'init-3',
+                title: 'Rendre n’importe quelle page web éditable instantanément',
+                category: 'JavaScript',
+                tag: 'Astuce DOM',
+                description: 'Une propriété native du navigateur transforme tout le document en éditeur de texte en direct pour prototyper des designs sur le vif.',
+                code: `// À exécuter dans la console de n'importe quel site :
+document.designMode = 'on';
+
+// Pour revenir à la normale :
+// document.designMode = 'off';`,
+                isCustom: false
+            },
+            {
+                id: 'init-4',
+                title: 'Chiffrement XOR réversible en une expression',
+                category: 'Python',
+                tag: 'Cryptographie',
+                description: 'La symétrie mathématique de l’opérateur OU exclusif (^) permet de chiffrer et déchiffrer un flux avec exactement la même fonction.',
+                code: `xor_cipher = lambda data, key: bytes(
+    b ^ key[i % len(key)] for i, b in enumerate(data)
+)
+
+secret = xor_cipher(b"L'art du code", b"cle42")
+clair  = xor_cipher(secret, b"cle42")
+print(clair.decode()) # L'art du code`,
+                isCustom: false
+            },
+            {
+                id: 'init-5',
+                title: 'Générateur de labyrinthe Unicode en 1 ligne',
+                category: 'Tours de force',
+                tag: 'Art Génératif',
+                description: 'Inspiré du célèbre programme Commodore 64 "10 PRINT", ce one-liner génère un dédale géométrique infini grâce aux diagonales Unicode.',
+                code: `python3 -c "import random; print(''.join(random.choice('╱╲') for _ in range(800)))"`,
+                isCustom: false
+            },
+            {
+                id: 'init-6',
+                title: 'Proxy JS : intercepter et tracer un objet en silence',
+                category: 'Tours de force',
+                tag: 'Métaprogrammation',
+                description: 'L’objet Proxy permet d’observer ou de virtualiser chaque lecture et écriture de propriété sans modifier l’objet original.',
+                code: `const espion = (obj) => new Proxy(obj, {
+  get(target, prop) {
+    console.log(\`[Lecture] \${String(prop)}\`);
+    return Reflect.get(...arguments);
+  }
+});
+
+const config = espion({ mode: 'furtif', niveau: 9 });
+config.mode; // Log automatiquement "[Lecture] mode"`,
+                isCustom: false
+            }
+        ];
+
+        // =========================================================================
+        // 2. GESTION DE L'ÉTAT & LOCALSTORAGE
+        // =========================================================================
+        let discoveries = [];
+        let activeFilter = 'all';
+        let searchQuery = '';
+
+        function loadDiscoveries() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    discoveries = JSON.parse(saved);
+                } else {
+                    discoveries = [...defaultDiscoveries];
+                    saveDiscoveries();
+                }
+            } catch (e) {
+                console.error("Erreur lecture localStorage:", e);
+                discoveries = [...defaultDiscoveries];
+            }
+        }
+
+        function saveDiscoveries() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(discoveries));
+                updateCounts();
+            } catch (e) {
+                showToast("Impossible de sauvegarder localement.");
+            }
+        }
+
+        // =========================================================================
+        // 3. COLORATION SYNTAXIQUE LÉGÈRE & ÉCHAPPEMENT HTML
+        // =========================================================================
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function highlightSyntax(code) {
+            let escaped = escapeHTML(code);
+
+            // Commentaires (# ou //)
+            escaped = escaped.replace(/(#.*$|\/\/.*$)/gm, '<span class="text-slate-500 italic">$1</span>');
+
+            // Chaînes de caractères
+            escaped = escaped.replace(/(&quot;.*?&quot;|&#039;.*?&#039;|`.*?`)/g, '<span class="text-amber-300">$1</span>');
+
+            // Mots-clés Python & JS
+            const keywords = /\b(def|return|import|from|for|in|if|else|elif|lambda|print|const|let|var|function|new|class|async|await|try|catch)\b/g;
+            escaped = escaped.replace(keywords, '<span class="text-cyberCyan font-medium">$1</span>');
+
+            // Nombres
+            escaped = escaped.replace(/\b(\d+)\b/g, '<span class="text-cyberEmerald">$1</span>');
+
+            return escaped;
+        }
+
+        // =========================================================================
+        // 4. RENDU DES CARTES & FILTRAGE
+        // =========================================================================
+        function updateCounts() {
+            const countAllEl = document.getElementById('count-all');
+            if (countAllEl) countAllEl.textContent = discoveries.length;
+        }
+
+        function getCategoryBadgeStyle(category) {
+            switch (category) {
+                case 'Python':
+                    return 'bg-cyberCyan/10 text-cyberCyan border-cyberCyan/30';
+                case 'JavaScript':
+                    return 'bg-amber-400/10 text-amber-300 border-amber-400/30';
+                case 'Tours de force':
+                    return 'bg-cyberEmerald/10 text-cyberEmerald border-cyberEmerald/30';
+                default:
+                    return 'bg-slate-800 text-slate-300 border-slate-700';
+            }
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cards-grid');
+            const emptyState = document.getElementById('empty-state');
+            updateCounts();
+
+            const filtered = discoveries.filter(item => {
+                const matchesCategory = activeFilter === 'all' || item.category === activeFilter;
+                const q = searchQuery.toLowerCase().trim();
+                const matchesSearch = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.description.toLowerCase().includes(q) ||
+                    item.code.toLowerCase().includes(q) ||
+                    (item.tag && item.tag.toLowerCase().includes(q));
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => `
+                <article class="group rounded-xl bg-surface border border-borderSubtle hover:border-cyberCyan/40 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-lg">
+                    <div class="p-5 sm:p-6 space-y-4">
+                        <!-- En-tête de carte -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium border ${getCategoryBadgeStyle(item.category)}">
+                                    ${escapeHTML(item.category)}
+                                </span>
+                                ${item.tag ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono text-slate-400 bg-obsidian border border-borderSubtle">#${escapeHTML(item.tag)}</span>` : ''}
+                                ${item.isCustom ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono text-cyberEmerald bg-cyberEmerald/10 border border-cyberEmerald/20">Perso</span>` : ''}
+                            </div>
+                            ${item.isCustom ? `
+                                <button onclick="deleteDiscovery('${item.id}')" title="Supprimer cette note" class="text-slate-600 hover:text-rose-400 transition p-1">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        <!-- Titre et description -->
+                        <div class="space-y-1.5">
+                            <h3 class="text-base sm:text-lg font-semibold text-white group-hover:text-cyberCyan transition-colors">
+                                ${escapeHTML(item.title)}
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                                ${escapeHTML(item.description)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Bloc de Code -->
+                    <div class="bg-[#07090E] border-t border-borderSubtle p-4 relative">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Extrait</span>
+                            <button onclick="copyCode('${item.id}', this)" 
+                                    class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-surface hover:bg-surfaceHover text-slate-300 hover:text-cyberCyan border border-borderSubtle transition">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span>Copier le code</span>
+                            </button>
+                        </div>
+                        <pre class="overflow-x-auto text-xs font-mono leading-relaxed text-slate-200 pb-1"><code>${highlightSyntax(item.code)}</code></pre>
+                    </div>
+                </article>
+            `).join('');
+
+            // Ré-initialiser les icônes Lucide injectées dynamiquement
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // =========================================================================
+        // 5. COPIE DANS LE PRESSE-PAPIERS (Compatible iFrame via execCommand)
+        // =========================================================================
+        function copyCode(id, btnElement) {
+            const item = discoveries.find(d => d.id === id);
+            if (!item) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = item.code;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                const originalHTML = btnElement.innerHTML;
+                btnElement.innerHTML = `<i data-lucide="check" class="w-3 h-3 text-cyberEmerald"></i><span class="text-cyberEmerald">Copié !</span>`;
+                if (window.lucide) lucide.createIcons();
+                showToast("Extrait copié dans le presse-papiers");
+
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHTML;
+                    if (window.lucide) lucide.createIcons();
+                }, 2000);
+            } catch (err) {
+                showToast("Erreur lors de la copie.");
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // =========================================================================
+        // 6. AJOUT, SUPPRESSION & EXPORT DE DÉCOUVERTES
+        // =========================================================================
+        document.getElementById('discovery-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('input-title').value.trim();
+            const category = document.getElementById('input-category').value;
+            const description = document.getElementById('input-desc').value.trim();
+            const tag = document.getElementById('input-tag').value.trim();
+            const code = document.getElementById('input-code').value.trim();
+
+            if (!title || !description || !code) return;
+
+            const newItem = {
+                id: 'custom-' + Date.now(),
+                title,
+                category,
+                tag: tag || 'Découverte',
+                description,
+                code,
+                isCustom: true
+            };
+
+            discoveries.unshift(newItem);
+            saveDiscoveries();
+            renderCards();
+            this.reset();
+            showToast("Découverte ajoutée et sauvegardée !");
+        });
+
+        function deleteDiscovery(id) {
+            discoveries = discoveries.filter(item => item.id !== id);
+            saveDiscoveries();
+            renderCards();
+            showToast("Note supprimée.");
+        }
+
+        function resetDefaultData() {
+            discoveries = [...defaultDiscoveries];
+            saveDiscoveries();
+            renderCards();
+            showToast("Collection d'origine restaurée.");
+        }
+
+        function exportDiscoveries() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(discoveries, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "le-beau-hacking-decouvertes.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Export JSON téléchargé !");
+        }
+
+        // =========================================================================
+        // 7. GESTION DES FILTRES & RECHERCHE
+        // =========================================================================
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-cyberCyan/15', 'text-cyberCyan', 'border-cyberCyan/40');
+                    b.classList.add('bg-surface', 'text-slate-400', 'border-borderSubtle');
+                });
+                btn.classList.remove('bg-surface', 'text-slate-400', 'border-borderSubtle');
+                btn.classList.add('bg-cyberCyan/15', 'text-cyberCyan', 'border-cyberCyan/40');
+
+                activeFilter = btn.getAttribute('data-filter');
+                renderCards();
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderCards();
+        });
+
+        function resetFilters() {
+            activeFilter = 'all';
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.querySelector('[data-filter="all"]').click();
+        }
+
+        function scrollToForm() {
+            document.getElementById('add-section').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => document.getElementById('input-title').focus(), 500);
+        }
+
+        // =========================================================================
+        // 8. TERMINAL INTERACTIF (BAC À SABLE)
+        // =========================================================================
+        const terminalOutput = document.getElementById('terminal-output');
+        const terminalForm = document.getElementById('terminal-form');
+        const terminalInput = document.getElementById('terminal-input');
+
+        function appendTerminalLine(htmlContent, isCommand = false) {
+            const div = document.createElement('div');
+            if (isCommand) {
+                div.innerHTML = `<span class="text-cyberEmerald font-bold">$</span> <span class="text-white">${escapeHTML(htmlContent)}</span>`;
+            } else {
+                div.innerHTML = htmlContent;
+            }
+            terminalOutput.appendChild(div);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        function clearTerminal() {
+            terminalOutput.innerHTML = `<div class="text-slate-500">Terminal nettoyé. Tapez <span class="text-cyberCyan">aide</span> pour les commandes.</div>`;
+        }
+
+        function runQuickCmd(cmd) {
+            terminalInput.value = cmd;
+            terminalForm.dispatchEvent(new Event('submit'));
+        }
+
+        terminalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawCmd = terminalInput.value.trim();
+            if (!rawCmd) return;
+
+            appendTerminalLine(rawCmd, true);
+            terminalInput.value = '';
+
+            const cmd = rawCmd.toLowerCase();
+
+            if (cmd === 'aide' || cmd === 'help') {
+                appendTerminalLine(`
+                    <div class="pl-3 border-l-2 border-cyberCyan/40 space-y-1 text-slate-300">
+                        <div><span class="text-cyberCyan">astuce</span> — Affiche une pépite aléatoire de votre carnet</div>
+                        <div><span class="text-cyberCyan">stats</span>  — Affiche les statistiques de vos découvertes</div>
+                        <div><span class="text-cyberCyan">crypto</span> — Démonstration live d'encodage Base64 &amp; Hex</div>
+                        <div><span class="text-cyberCyan">clear</span>  — Efface l'écran du terminal</div>
+                        <div><span class="text-amber-300">[code JS]</span> — Évalue directement une expression JS (ex: <span class="text-slate-400">Math.PI.toFixed(5)</span>)</div>
+                    </div>
+                `);
+            } else if (cmd === 'clear' || cmd === 'effacer') {
+                clearTerminal();
+            } else if (cmd === 'astuce') {
+                const random = discoveries[Math.floor(Math.random() * discoveries.length)];
+                appendTerminalLine(`
+                    <div class="p-2 rounded bg-obsidian/80 border border-borderSubtle space-y-1">
+                        <div class="text-cyberEmerald font-semibold">[${escapeHTML(random.category)}] ${escapeHTML(random.title)}</div>
+                        <div class="text-slate-400 text-[11px]">${escapeHTML(random.description)}</div>
+                    </div>
+                `);
+            } else if (cmd === 'stats') {
+                const py = discoveries.filter(d => d.category === 'Python').length;
+                const js = discoveries.filter(d => d.category === 'JavaScript').length;
+                const tf = discoveries.filter(d => d.category === 'Tours de force').length;
+                appendTerminalLine(`<span class="text-cyberCyan">Total: ${discoveries.length}</span> | Python: ${py} | JS: ${js} | Tours de force: ${tf}`);
+            } else if (cmd === 'crypto') {
+                const sample = "Le Beau Hacking";
+                const b64 = btoa(sample);
+                const hex = [...sample].map(c => c.charCodeAt(0).toString(16)).join(' ');
+                appendTerminalLine(`Texte: "${sample}" → Base64: <span class="text-cyberEmerald">${b64}</span> | Hex: <span class="text-amber-300">${hex}</span>`);
+            } else {
+                // Évaluation sécurisée d'expressions JavaScript dans le bac à sable
+                try {
+                    const result = Function('"use strict";return (' + rawCmd + ')')();
+                    const formatted = typeof result === 'object' ? JSON.stringify(result) : String(result);
+                    appendTerminalLine(`<span class="text-cyberCyan">→ ${escapeHTML(formatted)}</span>`);
+                } catch (err) {
+                    appendTerminalLine(`<span class="text-rose-400">Erreur : ${escapeHTML(err.message)}</span>`);
+                }
+            }
+        });
+
+        // =========================================================================
+        // 9. SYSTÈME DE NOTIFICATIONS TOAST
+        // =========================================================================
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // Initialisation au chargement
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDiscoveries();
+            renderCards();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
