@@ -813,10 +813,12 @@ config.mode; // Log automatiquement "[Lecture] mode"`,
                 const hex = [...sample].map(c => c.charCodeAt(0).toString(16)).join(' ');
                 appendTerminalLine(`Texte: "${sample}" → Base64: <span class="text-cyberEmerald">${b64}</span> | Hex: <span class="text-amber-300">${hex}</span>`);
             } else {
-                // Évaluation sécurisée d'expressions JavaScript dans le bac à sable
+                // Évaluation JavaScript dans le bac à sable (supporte let, const, var et la persistance)
                 try {
-                    const result = Function('"use strict";return (' + rawCmd + ')')();
-                    const formatted = typeof result === 'object' ? JSON.stringify(result) : String(result);
+                    const result = (0, eval)(rawCmd);
+                    const formatted = result === undefined 
+                        ? 'undefined (OK)' 
+                        : (typeof result === 'object' && result !== null ? JSON.stringify(result) : String(result));
                     appendTerminalLine(`<span class="text-cyberCyan">→ ${escapeHTML(formatted)}</span>`);
                 } catch (err) {
                     appendTerminalLine(`<span class="text-rose-400">Erreur : ${escapeHTML(err.message)}</span>`);
