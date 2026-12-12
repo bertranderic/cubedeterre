@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Chronometre, minuterie et horloge en ligne." />
+  <meta name="keywords" content="minuterie, chrono, heure, date, javascript" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <title>Minuterie Pro</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+  <header></header>
+  <main id="section-1">
+    <div class="hero">
+      <h1>Station Minuterie</h1>
+      <p>Un seul espace pour chronométrer, lancer un compte à rebours et afficher la date en direct.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Modes de minuterie">
+      <button class="tab active" type="button" data-tab="chrono" aria-selected="true">Chronomètre</button>
+      <button class="tab" type="button" data-tab="timer" aria-selected="false">Minuterie</button>
+      <button class="tab" type="button" data-tab="date" aria-selected="false">Heure et date</button>
+    </div>
+
+    <section id="chrono" class="tab-content active">
+      <h2>Chronomètre</h2>
+      <div class="box">
+        <span id="myChrono">0</span>
+        <div class="controls">
+          <button type="button" onclick="startChrono()">Départ</button>
+          <button type="button" onclick="stopChrono()">Arrêt</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="timer" class="tab-content">
+      <h2>Minuterie</h2>
+      <div class="box">
+        <span id="time-remaining">10</span>
+        <input id="set-number" type="number" value="10" min="1" step="1" />
+        <button type="button" onclick="startCountdown()">Démarrer</button>
+      </div>
+    </section>
+
+    <section id="date" class="tab-content">
+      <h2>Heure et date</h2>
+      <div class="box">
+        <div class="date-hours">
+          <span id="current-date"></span>
+          <span id="current-hour"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <footer>
+    <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+  </footer>
+  <script src="script.js"></script>
+  <script>
+    function openTab(tabId, tabButton) {
+      document.querySelectorAll('.tab').forEach(function(tab) {
+        tab.classList.remove('active');
+        tab.setAttribute('aria-selected', 'false');
+      });
+
+      document.querySelectorAll('.tab-content').forEach(function(content) {
+        content.classList.remove('active');
+      });
+
+      if (tabButton) {
+        tabButton.classList.add('active');
+        tabButton.setAttribute('aria-selected', 'true');
+      }
+
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    document.querySelectorAll('.tab').forEach(function(tabButton) {
+      tabButton.addEventListener('click', function() {
+        openTab(tabButton.dataset.tab, tabButton);
+      });
+    });
+
+    displayCurrentTime();
+    displayCurrentDate();
+    setInterval(displayCurrentTime, 1000);
+    setInterval(displayCurrentDate, 1000);
+  </script>
+
+</body>
+</html>
+
+

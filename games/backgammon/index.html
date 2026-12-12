@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css">
+  <title>Backgammon Graphique Complet</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+  <div class="app">
+    <section class="panel board-wrap">
+      <div class="header">
+        <div>
+          <h1>Backgammon Graphique Officiel</h1>
+          <h2>Règles Complètes : Doubles (4x), Barre Légale & Sortie Finale</h2>
+        </div>
+        <div class="subtle" id="turnBadge">Tour du joueur</div>
+      </div>
+
+      <div class="board-container">
+        <div class="board" id="board">
+          <div class="divider"></div>
+          <div class="mid">
+            <div class="bar-col">
+              <div class="bar-label">Barre Blancs</div>
+              <div class="bar" id="barWhite"></div>
+            </div>
+            <div class="subtle" style="text-align:center;">Barre</div>
+            <div class="bar-col">
+              <div class="bar-label">Barre Noirs</div>
+              <div class="bar" id="barBlack"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bear-off-zone">
+          <div class="bear-box" id="bearWhiteBox">
+            <span class="title">Sortie B</span>
+            <div class="stack" id="bearWhiteStack"></div>
+          </div>
+          <div></div>
+          <div class="bear-box" id="bearBlackBox">
+            <span class="title">Sortie N</span>
+            <div class="stack" id="bearBlackStack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel side">
+      <div class="status">
+        <h3>État du Match</h3>
+        <p><strong>Statut :</strong> <span id="stateText">Présentation</span></p>
+        <p><strong>Sélection :</strong> <span id="selectionText">Aucune</span></p>
+      </div>
+
+      <div class="controls">
+        <div class="row">
+          <button id="startBtn" class="success">Commencer</button>
+          <button id="rollBtn" disabled>Brasser les dés</button>
+          <button id="restartBtn" class="secondary">Recommencer</button>
+        </div>
+        <div class="row">
+          <button id="cancelSelection" class="secondary" disabled>Annuler</button>
+          <button id="endIfBlocked" class="warn" disabled>Passer son tour</button>
+        </div>
+      </div>
+
+      <div class="dice-box">
+        <h3>Dés Disponibles</h3>
+        <div class="dice-container-display" id="dicePool">
+          <span class="subtle">Lancez les dés</span>
+        </div>
+      </div>
+
+      <div class="legend">
+        <h3>Légende</h3>
+        <div class="legend-grid">
+          <div class="checker white mini">B</div><div>Blancs (Joueur, avance de 1 à 24)</div>
+          <div class="checker black mini">N</div><div>Noirs (IA, recule de 24 à 1)</div>
+          <div class="pill" style="background:rgba(34,197,94,0.2)">Vert</div><div>Destination permise / Sortie cliquable</div>
+        </div>
+      </div>
+
+      <div class="log" id="log"></div>
+    </aside>
+  </div>
+
+  <script src="backgammon.js"></script>
+</body>
+</html>
+

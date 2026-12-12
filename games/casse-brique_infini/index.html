@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Casse la brique</title>
+    <!-- Importation d'une police Arcade rétro depuis Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Écran de démarrage -->
+        <div id="start-screen">
+            <h1>CASSE-BRIQUE</h1>
+            <h4 class="blink">Appuyez sur "Y" pour lancer la partie</h4>
+        </div>
+
+        <!-- Écran de victoire -->
+        <div id="victory-screen" style="display: none;">
+            <h1>VICTOIRE</h1>
+            <h4 id="victory-score">Score final : 0</h4>
+            <h4 class="blink">Tu as termine tous les niveaux !</h4>
+        </div>
+        
+        <!-- Canevas de jeu -->
+        <canvas id="game-board" width="700" height="400"></canvas>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Petit jeu de Pong simple sans enregistrement et sans téléchargement" />
+        <meta name="keywords" content="pong, jeu, arcade, javascript, canvas" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+        <link href="style.css" rel="stylesheet">
+        <title>Pong Arcade</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+    <body>
+        <header></header>
+
+        <main class="section-1">
+            <div class="hero">
+                <p class="badge">Mode arcade</p>
+                <h1>Pong</h1>
+                <p class="subtitle">Utilise les flèches haut et bas pour défendre ta raquette et tenir le plus longtemps possible.</p>
+            </div>
+
+            <div class="playground">
+                <canvas id="canvas" aria-label="Zone de jeu pong"></canvas>
+            </div>
+        </main>
+
+        <footer>
+            <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+        </footer>
+
+        <script src="canvasengine-1.3.2.all.min.js"></script>
+        <script src="script.js"></script>
+    </body>
+</html>
+
+

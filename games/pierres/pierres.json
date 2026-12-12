@@ -1,0 +1,73 @@
+{
+    "pierres": [
+      {
+        "nom": "Quartzite",
+        "image": "images/Quartzite1.jpg", 
+        "description": "La quartzite est une roche métamorphique issue de la transformation du grès sous l’effet de la chaleur et de la pression. Elle est principalement composée de cristaux de quartz, ce qui lui confère une grande dureté et une excellente résistance à l'usure. Son aspect varie du blanc au gris, parfois avec des nuances de rouge, de rose ou d'orange, en fonction des impuretés présentes dans la roche initiale.",
+        "decouverte": {
+          "lieu": "Saint-Jean-de-Matha, Québec",
+          "date": "20 avril 2025",
+          "anecdote": "En me garant devant chez moi à Saint-Jean-de-Matha, j’ai remarqué une pierre aux reflets pâles, presque nacrés. Curieux, je l’ai ramassée pour l’examiner de plus près. Sa dureté et son éclat me font penser à de la quartzite. C’est fascinant de penser qu’un morceau d’histoire géologique pouvait se trouver juste là, sous mes pieds !",
+          "observations": {
+            "couleur": "Blanc-gris avec quelques nuances rosées",
+            "texture": "Granuleuse et très dure",
+            "brillance": "Légèrement vitreuse",
+            "poids": "Relativement lourd pour sa taille"
+          },
+          "remarques": "Cette roche pourrait avoir été amenée par des travaux ou provenir du sol local. Une identification plus poussée est recommandée."
+        }
+      },
+      {
+        "nom": "Schiste argileux ferrugineux",
+        "image": "images/Shiste1.jpg",
+        "description": "Le schiste argileux ferrugineux est une roche sédimentaire fine, composée principalement d'argile et de minéraux riches en fer, ce qui lui donne une teinte brun-rouille caractéristique. Cette roche se forme dans des environnements calmes comme les fonds marins ou lacustres, où les sédiments s'accumulent lentement. Sous pression, ces couches fines se compactent et donnent naissance au schiste. Elle se distingue par sa capacité à se fendre en fines plaques.",
+        "decouverte": {
+          "lieu": "Rivière Noire, Lanaudière",
+          "date": "22 avril 2025",
+          "anecdote": "En marchant le long de la Rivière Noire, j'ai remarqué une roche plate et brunâtre à moitié enfouie dans la berge. Elle s’est fendue proprement quand je l’ai touchée, révélant des couches fines et une teinte rouille. J’ai tout de suite pensé à un schiste ferrugineux !",
+          "observations": {
+            "couleur": "Brun-rouille avec des reflets métalliques",
+            "texture": "Feuilletée, lisse au toucher",
+            "brillance": "Mate à légèrement métallique",
+            "poids": "Modérément dense"
+          },
+          "remarques": "Sa couleur indique une forte présence de fer. Très typique des dépôts marins anciens du Québec central."
+        }
+      },
+      {
+        "nom": "Granite trouvé sur terrain aménagé",
+        "image": "images/granite1.jpg",
+        "description": "Le granite est une roche magmatique très répandue, composée principalement de quartz, feldspath et mica. Sa dureté et sa résistance en font un matériau prisé autant par la nature que par les humains pour la construction. Cette roche, souvent blanche et noire, peut contenir de petits cristaux brillants. Elle témoigne d’une histoire géologique ancienne, souvent liée au Bouclier canadien.",
+        "decouverte": {
+          "lieu": "Saint-Jean-de-Matha, Québec",
+          "date": "24 avril 2025",
+          "anecdote": "En me promenant sur un chemin à Saint-Jean-de-Matha, j’ai repéré une petite roche blanche et noire près d’un terrain où le propriétaire avait utilisé de grosses pierres pour aménager l’environnement. Elle ne se laisse pas rayer par l’ongle de mon pouce, et elle scintille légèrement à la lumière. J’ai appris que c’était du granite. C’est fou de penser que cette pierre faisait peut-être partie d’un gros bloc transporté ou ramassé localement !",
+          "observations": {
+            "couleur": "Blanche et noire",
+            "texture": "Très dure, compacte",
+            "brillance": "Scintille légèrement",
+            "poids": "Petite mais dense"
+          },
+          "remarques": "Elle semble provenir d’une grosse pierre utilisée pour l’aménagement du terrain. Il est possible que ce granite soit local, ramassé dans les environs, ou déplacé par l’humain ou les glaciers. Une belle trouvaille pleine d’histoire !"
+        }
+      },
+      {
+        "nom": "Quartzite glaciaire rubanné",
+        "image": "images/quartzite2.jpg",
+        "description": "Le quartzite est une roche métamorphique formée à partir du grès sous l'effet de fortes températures et pressions dans la croûte terrestre. Ce processus de recristallisation cimente les grains de sable du grès, rendant la roche plus dense et plus dure. Le quartzite est souvent de couleur blanche, grise, rouge ou rose, et sa texture granuleuse peut présenter des motifs variés. Très résistant à l'érosion, il est couramment utilisé dans la construction et comme pierre décorative, appréciée pour sa durabilité et ses teintes subtiles.",
+        "decouverte": {
+          "lieu": "Saint-Jean-de-Matha, Québec",
+          "date": "27 avril 2025",
+          "anecdote": "Un jour, après une pluie, j’ai trouvé une pierre qui m’a tout de suite attiré. Son aspect presque transparent, scintillant sous l’humidité, me faisait penser à un quartz fumé. J’ai imaginé qu’il pouvait s’agir d’une belle découverte. Mais après l’avoir laissée sécher, la vérité s’est révélée. Ce n’était pas un quartz fumé, mais une magnifique quartzite, marquée par les glaciers du nord, avec des stries noires visibles. Une découverte encore plus fascinante que ce à quoi je m’attendais !",
+          "observations": {
+            "couleur": "Blanche et grise",
+            "texture": "Très dure, compacte",
+            "brillance": "mat",
+            "poids": "grosse et dense"
+          },
+          "remarques": "Elle semblait vraiment à part dans le jardin de mon père, comme un morceau de verre fumé, blanc, luisant et lisse. Sa surface scintillait sous la pluie, presque irréelle, ce qui m’a fait penser immédiatement à du quartz fumé. Mais une fois séchée, j’ai découvert qu’il ne s’agissait pas de verre, mais d’une quartzite."
+        }
+      }
+      
+    ]
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Tableau de Bord</title>
+    <link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Section Horloge & Message -->
+        <header class="header-section">
+            <div class="clock-weather-row">
+                <h1 id="clock">00:00:00</h1>
+                <div class="weather-box" aria-live="polite">
+                    <p class="weather-city">St-Jean-de-Matha, QC</p>
+                    <p id="weather" class="weather-value">Chargement meteo...</p>
+                </div>
+            </div>
+            <h2 id="greeting">Bonjour</h2>
+            <form class="google-search" action="https://www.google.com/search" method="get" target="_blank" role="search" aria-label="Recherche Google">
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Rechercher sur Google..."
+                    aria-label="Rechercher sur Google"
+                    required
+                >
+                <button type="submit">Rechercher</button>
+            </form>
+        </header>
+
+        <!-- Section Liens Rapides (Raccourcis) -->
+        <main class="links-section">
+            <a href="https://currently-online.com" target="_blank" class="link-card">
+                <span class="icon">😶</span>
+                <span>My site</span>
+            </a>
+
+            <a href="https://x.com/home" target="_blank" class="link-card">
+                <span class="icon">👥</span>
+                <span>X</span>
+            </a>
+
+            <a href="https://gemini.google.com/app" target="_blank" class="link-card">
+                <span class="icon">🤖</span>
+                <span>Gemini</span>
+            </a>
+
+            <a href="https://facebook.com" target="_blank" class="link-card">
+                <span class="icon">👥</span>
+                <span>Facebook</span>
+            </a>
+
+            <a href="https://github.com" target="_blank" class="link-card">
+                <span class="icon">💻</span>
+                <span>GitHub</span>
+            </a>
+            <a href="https://lichess.org" target="_blank" class="link-card">
+                <span class="icon">👑</span>
+                <span>Lichess</span>
+            </a>
+            <a href="https://www.google.com" target="_blank" class="link-card">
+                <span class="icon">🔍</span>
+                <span>Google</span>
+            </a>
+            <a href="https://youtube.com" target="_blank" class="link-card">
+                <span class="icon">📺</span>
+                <span>YouTube</span>
+            </a>
+             <a href="https://instagram.com" target="_blank" class="link-card">
+                <span class="icon">👥</span>
+                <span>Instagram</span>
+            </a>
+            <a href="https://amazon.ca" target="_blank" class="link-card">
+                <span class="icon">🎁</span>
+                <span>Amazon</span>
+            </a>
+        </main>
+
+        <!-- Section Bonus : Citation ou Pensée du jour -->
+        <footer class="footer-section">
+            <p id="quote">"Le meilleur moyen de prédire l'avenir, c'est de le créer."</p>
+        </footer>
+
+        <section class="news-section" aria-labelledby="news-title">
+            <h3 id="news-title">Articles du Journal de Montreal</h3>
+            <p id="news-status" class="news-status">Chargement des articles...</p>
+            <ul id="news-list" class="news-list"></ul>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

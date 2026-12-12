@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Petite calculatrice en javascript">
+    <meta name="keywords" content="calculatrice, facile, programmation, javascript">
+    <title>Calculatrice Basique</title>
+    <link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+    <header></header>
+
+    <main class="calc-page">
+        <section class="calculator" aria-label="Calculatrice">
+            <h1>Calculatrice</h1>
+            <p class="calc-subtitle">Saisissez une expression et calculez en un clic.</p>
+
+            <input type="text" id="result" value="0" readonly aria-label="Resultat">
+
+            <div class="calc-grid" role="group" aria-label="Touches de la calculatrice">
+                <button id="c" class="btn btn-clear" onclick="clearResult()">C</button>
+
+                <button class="btn" onclick="appendToResult('1')">1</button>
+                <button class="btn" onclick="appendToResult('2')">2</button>
+                <button class="btn" onclick="appendToResult('3')">3</button>
+                <button class="btn btn-op" onclick="appendToResult('+')">+</button>
+
+                <button class="btn" onclick="appendToResult('4')">4</button>
+                <button class="btn" onclick="appendToResult('5')">5</button>
+                <button class="btn" onclick="appendToResult('6')">6</button>
+                <button class="btn btn-op" onclick="appendToResult('-')">-</button>
+
+                <button class="btn" onclick="appendToResult('7')">7</button>
+                <button class="btn" onclick="appendToResult('8')">8</button>
+                <button class="btn" onclick="appendToResult('9')">9</button>
+                <button class="btn btn-op" onclick="appendToResult('*')">*</button>
+
+                <button class="btn" onclick="appendToResult('0')">0</button>
+                <button class="btn" onclick="appendToResult('.')">.</button>
+                <button class="btn btn-op btn-equals" onclick="calculateResult()">=</button>
+                <button class="btn btn-op" onclick="appendToResult('/')">/</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.6.0/math.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
+

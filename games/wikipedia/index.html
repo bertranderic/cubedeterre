@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Application wikipedia de recherche" />
+    <meta name="keywords" content="recherche, wikipedia, encyclopidie, omline" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>Recherche Wikipedia</title>
+    <link rel="stylesheet" href="style.css" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+  <body>
+    <header></header>
+    <main class="section-1">
+      <div class="hero">
+        <p class="badge">Explorateur de savoir</p>
+        <h1>Recherche <span>Wikipedia</span></h1>
+        <p>Tape un mot-clé puis lance la recherche pour afficher les articles correspondants.</p>
+      </div>
+
+      <section class="search-panel" aria-label="Recherche d'articles wikipedia">
+        <input type="text" class="research" value="" placeholder="Exemple: Claude Monet" autocomplete="off">
+        <button onclick="validate()" class="validate" type="button">Rechercher</button>
+      </section>
+
+      <section class="results-panel">
+        <div class="response-container"></div>
+      </section>
+    </main>
+    
+    <footer>
+      <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+    </footer>
+    
+    <script src="script.js"></script>
+  </body>
+</html>
+
+

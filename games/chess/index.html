@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Affrontez Stockfish dans un duel d'echecs infernal.">
+  <meta name="keywords" content="echecs, chess, stockfish, jeu, javascript">
+  <title>Echecs Infernal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+  <link rel="stylesheet" href="styles.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+    <header></header>
+
+  <main id="section-1">
+    <section class="chess-shell">
+      <p class="badge">Mode duel</p>
+      <h1>Echecs Infernal</h1>
+      <p class="subtitle">Affronte Stockfish dans une ambiance de braise et de neon.</p>
+
+      <div class="info-panel" id="status">Tour des Blancs</div>
+      <div id="myBoard"></div>
+
+      <div id="section-2">
+        <h2>Commandes</h2>
+        <p>Deplace les pieces blanches. L'IA joue automatiquement les noires.</p>
+      </div>
+    </section>
+  </main>
+
+    <footer>
+         <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+    </footer>
+
+<script>
+var board = null;
+var game = new Chess();
+var $status = $('#status');
+var engine = new Worker('stockfish-18-lite-single.js');
+
+function ajusterLargeurPlateau() {
+  var boardElement = document.getElementById('myBoard');
+  var largeur = Math.min(window.innerWidth * 0.92, 420);
+  boardElement.style.width = largeur + 'px';
+  if (board && typeof board.resize === 'function') {
+    board.resize();
+  }
+}
+engine.onmessage = function(event) {
+    var message = event.data;
+    if (message.startsWith('bestmove')) {
+        var match = message.match(/^bestmove ([a-h][1-8])([a-h][1-8])([qrbn])?/);
+        if (match) {
+            game.move({ from: match[1], to: match[2], promotion: match[3] || 'q' });
+            board.position(game.fen());
+            updateStatus();
+        }
+    }
+};
+engine.postMessage('uci');
+function demanderAStockfish() {
+    if (game.game_over()) return;
+    engine.postMessage('position fen ' + game.fen());
+    engine.postMessage('go depth 10');
+}
+function onDragStart (source, piece, position, orientation) {
+  if (game.game_over()) return false;
+  if (game.turn() === 'b') return false;
+  if ((game.turn() === 'w' && piece.search(/^b/) !== -1) || (game.turn() === 'b' && piece.search(/^w/) !== -1)) return false;
+}
+function onDrop (source, target) {
+  var move = game.move({ from: source, to: target, promotion: 'q' });
+  if (move === null) return 'snapback';
+  updateStatus();
+}
+function onSnapEnd () {
+  board.position(game.fen());
+  if (!game.game_over()) {
+      window.setTimeout(function() { demanderAStockfish(); }, 250);
+  }
+}
+function updateStatus () {
+  var status = (game.turn() === 'b') ? 'Tour des Noirs' : 'Tour des Blancs';
+  if (game.in_checkmate()) status = 'Échec et mat !';
+  else if (game.in_draw()) status = 'Match nul !';
+  else if (game.in_check()) status += ', ÉCHEC !';
+  $status.html(status);
+}
+var config = {
+  draggable: true,
+  position: 'start',
+  pieceTheme: '../../assets/images/img_chess/{piece}.png',
+  onDragStart: onDragStart,
+  onDrop: onDrop,
+  onSnapEnd: onSnapEnd
+}
+ajusterLargeurPlateau();
+board = Chessboard('myBoard', config);
+window.addEventListener('resize', ajusterLargeurPlateau);
+updateStatus();
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galerie Peinture | Diapositive</title>
+  <meta name="description" content="Galerie de peintures en diaporama" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+  <div class="backdrop"></div>
+
+  <header class="site-header">
+    <p class="brand-kicker">Collection privee</p>
+    <h1>Mes Oeuvres</h1>
+    <p class="brand-sub">Diaporama immersif en bleu marine</p>
+  </header>
+
+  <main class="slider-shell" aria-label="Galerie de peintures">
+    <section class="stage-wrap">
+      <button class="nav-btn prev" id="prevBtn" aria-label="Image precedente">&#10094;</button>
+
+      <figure class="stage-card">
+        <img id="mainImage" src="" alt="Oeuvre" />
+        <figcaption>
+          <p id="captionTitle" class="caption-title">Titre</p>
+          <p id="captionMeta" class="caption-meta">1 / 1</p>
+        </figcaption>
+      </figure>
+
+      <button class="nav-btn next" id="nextBtn" aria-label="Image suivante">&#10095;</button>
+    </section>
+
+    <section class="controls" aria-label="Commandes du diaporama">
+      <button id="playPauseBtn" class="control-btn">Pause</button>
+      <button id="randomBtn" class="control-btn">Aleatoire</button>
+      <button id="fullscreenBtn" class="control-btn">Plein ecran</button>
+      <label class="speed-control" for="speedRange">
+        Vitesse
+        <input id="speedRange" type="range" min="2" max="10" value="5" />
+        <span id="speedValue">5s</span>
+      </label>
+    </section>
+
+    <section class="thumbs-wrap" aria-label="Miniatures">
+      <div id="thumbs" class="thumbs"></div>
+      <div class="thumbs-tools">
+        <p id="thumbsInfo" class="thumbs-info">Miniatures chargees: 0 / 0</p>
+        <button id="loadMoreThumbsBtn" class="control-btn" type="button">Charger plus</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Raccourcis: Fleches, Espace, F, Home, End</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+

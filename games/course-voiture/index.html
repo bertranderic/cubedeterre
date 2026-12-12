@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Jeu de course de voiture 2d" />
+    <meta name="keywords" content="jeu, course, voiture, programmation, javascript" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+    
+    <title>Course Voiture Turbo</title>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+    <header></header>
+    <main class="game-page">
+        <section class="hero">
+            <p class="badge">Mode turbo</p>
+            <h1>Course voiture</h1>
+            <p class="subtitle">Esquive les voitures, attrape les bonus et fais le meilleur score.</p>
+        </section>
+
+        <section class="race-layout">
+            <div class="canvas-shell">
+                <canvas id="plateau-jeu" width="400" height="600"></canvas>
+            </div>
+
+            <aside class="instructions" aria-label="Instructions de jeu">
+                <h2>Comment jouer</h2>
+                <ul>
+                    <li>Le jeu démarre automatiquement après un compte à rebours de 5 secondes.</li>
+                    <li>Utilise la flèche droite du clavier pour changer de voie.</li>
+                    <li>Évite les obstacles et récupère les bonus pour gagner plus de points.</li>
+                </ul>
+            </aside>
+        </section>
+    </main>
+    <footer><p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p></footer>
+    <script src="script.js"></script>
+</body>
+</html>
+

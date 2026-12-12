@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Yum 5 Dés</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+	<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="bg-shape bg-shape-1" aria-hidden="true"></div>
+	<div class="bg-shape bg-shape-2" aria-hidden="true"></div>
+
+	<main class="app">
+		<header class="header">
+			<div>
+				<p class="kicker">Jeu de des strategique</p>
+				<h1>Yum 5 Des</h1>
+			</div>
+			<button id="newGameBtn" class="btn btn-ghost" type="button">Nouvelle partie</button>
+		</header>
+
+		<section class="status-grid">
+			<article class="card turn-card">
+				<h2>Tour</h2>
+				<p id="turnInfo" class="turn-info">Lancer 1/3</p>
+				<p id="hint" class="hint">Lance les des, verrouille ceux que tu veux garder, puis choisis une categorie.</p>
+			</article>
+
+			<article class="card shortcuts-card">
+				<h2>Raccourcis</h2>
+				<ul>
+					<li><strong>R</strong> lancer les des</li>
+					<li><strong>1</strong> a <strong>5</strong> verrouiller/deverrouiller un de</li>
+					<li><strong>N</strong> nouvelle partie</li>
+				</ul>
+			</article>
+		</section>
+
+		<section class="play-area">
+			<div class="dice-wrap">
+				<button id="die0" class="die" type="button" aria-label="De 1">
+					<span class="pip">-</span>
+					<span class="lock-label">Libre</span>
+				</button>
+				<button id="die1" class="die" type="button" aria-label="De 2">
+					<span class="pip">-</span>
+					<span class="lock-label">Libre</span>
+				</button>
+				<button id="die2" class="die" type="button" aria-label="De 3">
+					<span class="pip">-</span>
+					<span class="lock-label">Libre</span>
+				</button>
+				<button id="die3" class="die" type="button" aria-label="De 4">
+					<span class="pip">-</span>
+					<span class="lock-label">Libre</span>
+				</button>
+				<button id="die4" class="die" type="button" aria-label="De 5">
+					<span class="pip">-</span>
+					<span class="lock-label">Libre</span>
+				</button>
+			</div>
+			<div class="actions">
+				<button id="rollBtn" class="btn btn-primary" type="button">Lancer (R)</button>
+			</div>
+		</section>
+
+		<section class="card score-card">
+			<h2>Feuille de score</h2>
+			<div class="table-wrap">
+				<table id="scoreTable" aria-label="Tableau des scores">
+					<thead>
+						<tr>
+							<th>Categorie</th>
+							<th id="p1Head">Joueur 1</th>
+						</tr>
+					</thead>
+					<tbody id="scoreBody"></tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="card rules-card">
+			<h2>Regles completes</h2>
+			<ol>
+				<li>Partie solo a 1 joueur. Remplis toutes les categories une fois pour maximiser ton score.</li>
+				<li>A chaque tour: jusqu'a 3 lancers de 5 des.</li>
+				<li>Apres le 1er et 2e lancer, tu peux verrouiller les des de ton choix pour les garder.</li>
+				<li>Quand tu veux (ou apres le 3e lancer), tu choisis une categorie vide de ta grille.</li>
+				<li>Une categorie choisie est definitive, meme si le score est 0.</li>
+				<li>Bonus section nombres: si As+Deux+Trois+Quatre+Cinq+Six >= 63, bonus +35.</li>
+				<li>Fin de partie quand les 13 categories sont remplies.</li>
+			</ol>
+			<p class="rules-mini">
+				Categories: As a Six (somme des des correspondants), Brelan (3 identiques : somme des des),
+				Carre (4 identiques : somme des des), Main pleine (3 + 2 identiques : 25),
+				Petite suite (4 consecutifs : 30), Grande suite (5 consecutifs : 40),
+				Yum (5 identiques : 50), Chance (somme des 5 des).
+			</p>
+		</section>
+	</main>
+
+	<script src="yum.js"></script>
+</body>
+</html>

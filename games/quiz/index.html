@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Quiz sur l'art en général" />
+    <meta name="keywords" content="quiz, art, programmation, javascript" />
+    <title>Quiz sur l'art</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+  <body>
+    <header></header>
+    <main class="section-1">
+      <div class="hero">
+        <p class="badge">Culture artistique</p>
+        <h1>Quiz sur l'art</h1>
+        <p>Réponds aux 5 questions, puis valide pour voir ton niveau.</p>
+      </div>
+
+      <form class="form-1 question-card">
+        <label class="question-title" for="premier-formulaire">1. Qui a peint la "Joconde" ?</label>
+        <label class="answer-row"><input type="radio" name="premier-formulaire" value="Michel-Ange" checked>Michel-Ange</label>
+        <label class="answer-row"><input type="radio" name="premier-formulaire" value="Léonard de Vinci">Léonard de Vinci</label>
+        <label class="answer-row"><input type="radio" name="premier-formulaire" value="Pablo Picasso">Pablo Picasso</label>
+      </form>
+
+      <form class="form-2 question-card">
+        <label class="question-title" for="deuxieme-formulaire">2. Quel mouvement artistique est associé à Claude Monet ?</label>
+        <label class="answer-row"><input type="radio" name="deuxieme-formulaire" value="Cubisme" checked>Cubisme</label>
+        <label class="answer-row"><input type="radio" name="deuxieme-formulaire" value="Surréalisme">Surréalisme</label>
+        <label class="answer-row"><input type="radio" name="deuxieme-formulaire" value="Impressionnisme">Impressionnisme</label>
+      </form>
+
+      <form class="form-3 question-card">
+        <label class="question-title" for="troisieme-formulaire">3. Dans quelle ville se trouve la chapelle Sixtine, célèbre pour ses fresques ?</label>
+        <label class="answer-row"><input type="radio" name="troisieme-formulaire" value="Florence" checked>Florence</label>
+        <label class="answer-row"><input type="radio" name="troisieme-formulaire" value="Rome">Rome</label>
+        <label class="answer-row"><input type="radio" name="troisieme-formulaire" value="Paris">Paris</label>
+      </form>
+
+      <form class="form-4 question-card">
+        <label class="question-title" for="quatrieme-formulaire">4. Quel artiste est connu pour ses tableaux de tournesols ?</label>
+        <label class="answer-row"><input type="radio" name="quatrieme-formulaire" value="Vincent van Gogh" checked>Vincent van Gogh</label>
+        <label class="answer-row"><input type="radio" name="quatrieme-formulaire" value="Paul Cézanne">Paul Cézanne</label>
+        <label class="answer-row"><input type="radio" name="quatrieme-formulaire" value="Georges Seurat">Georges Seurat</label>
+      </form>
+
+      <form class="form-5 question-card">
+        <label class="question-title" for="cinquieme-formulaire">5. Quel peintre est considéré comme l'un des précurseurs de l'abstraction ?</label>
+        <label class="answer-row"><input type="radio" name="cinquieme-formulaire" value="Wassily Kandinsky" checked>Wassily Kandinsky</label>
+        <label class="answer-row"><input type="radio" name="cinquieme-formulaire" value="Salvador Dalí">Salvador Dalí</label>
+        <label class="answer-row"><input type="radio" name="cinquieme-formulaire" value="Henri Matisse">Henri Matisse</label>
+      </form>
+
+      <button type="button" onclick="valider()">Valider le quiz</button>
+      <div class="directive">Clique sur <strong>Valider le quiz</strong> pour afficher ton résultat.</div>
+    </main>
+    <footer>
+      <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
+
+

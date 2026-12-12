@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <title>Jeu de tape les mouches en ligne et gratuit</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Petit jeu amusant et drle de tue mouche" />
+        <meta name="keywords" content="jeu, mouche, drole, programmation, javascript" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Gruppo&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="styles/style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+    <header></header>
+    <main class="section-1">
+        <section id="presentation-jeu" class="panel intro-panel">
+            <p class="badge">Arcade délirant</p>
+            <h1>Jeu tape-mouches</h1>
+            <h2>Choisis ta difficulté, démarre et écrase toutes les mouches avant la fin du chrono.</h2>
+            <p>Facile: 30 mouches et un rythme tranquille pour prendre la main.</p>
+            <p>Corsé: les mouches accélèrent et demandent des réflexes plus rapides.</p>
+            <p>Infernal: elles deviennent plus nombreuses, plus petites et beaucoup plus rapides.</p>
+        </section>
+
+        <section id="start-container" class="panel control-panel">
+            <h3>Niveau de difficulté</h3>
+            <div class="difficulty-row">
+                <button id="difficulte1" onclick="niveauFacile()">Facile</button>
+                <button id="difficulte2" onclick="augmenterVitesseMouches()">Corsé</button>
+                <button id="difficulte3" onclick="augmenterVitesseGrosseur()">Infernal</button>
+            </div>
+            <button id="startButton">Démarrer la partie</button>
+        </section>
+
+        <section class="container-jeu panel">
+            <canvas id="jeuCanvas" class="hidden" width="600" height="450"></canvas>
+
+            <div id="timer-container" aria-label="Minuteur de partie">
+                <canvas id="timerCanvas"></canvas>
+            </div>
+
+            <h2 id="gameOverMessage" class="game-over">Game Over</h2>
+            <button id="reloadButton" class="game-over">Rejouer</button>
+
+            <h2 id="partieGagnerMessage" class="partie-gagnerId">Bravo, tu as gagné</h2>
+            <button id="reloadButtonGagner" class="partie-gagnerId">Rejouer</button>
+
+            <audio id="tape-mouche" src="../../assets/sons/sons_mouche/taper_mouches.wav"></audio>
+            <audio id="musique-jeu" src="../../assets/sons/sons_mouche/musique.mp3"></audio>
+            <audio id="game-overPerdu" src="../../assets/sons/sons_mouche/gameOver.mp3"></audio>
+            <audio id="winner" src="../../assets/sons/sons_mouche/winner.mp3"></audio>
+            <audio id="grandeTapette" src="../../assets/sons/sons_mouche/grandeTapette.wav"></audio>
+        </section>
+    </main>
+    <footer>
+        <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+    </footer>
+    <script src="scripts/constancesEtVariables.js"></script>
+    <script src="scripts/difficulterBoutons.js"></script>
+    <script src="scripts/commencerPartie.js"></script>
+    <script src="scripts/tapetteManager.js"></script>
+    <script src="scripts/jeu.js"></script>
+    <script src="scripts/gagnerPartie.js"></script>
+    <script src="scripts/gameOver.js"></script>
+    <script src="scripts/timerEvenement.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="calculateur d'imc de poids sante" />
+    <meta name="keywords" content="application, imc, poids, taille, sante" />
+    <title>Calcul IMC</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&family=Sora:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+  <body>
+    <header></header>
+
+    <main id="toute-section">
+      <section id="section-1" aria-label="Calculateur IMC">
+        <h1>Calcul <strong>d'IMC</strong></h1>
+        <p class="subtitle">Renseigne ta taille et ton poids pour obtenir ton indice de masse corporelle.</p>
+      </section>
+
+      <section id="section-2">
+        <div id="label-1" class="field-group">
+          <label for="taille">Taille (en m)</label>
+          <input type="text" id="taille" placeholder="Exemple: 1.80" autocomplete="off" />
+        </div>
+
+        <div id="label-2" class="field-group">
+          <label for="poids">Poids (en kg)</label>
+          <input type="text" id="poids" placeholder="Exemple: 80" autocomplete="off" />
+        </div>
+      </section>
+
+      <section id="section-3">
+        <button onclick="calculerImc()" id="bouton">Calculer mon IMC</button>
+        <div id="resultat">0</div>
+        <div id="attente">En attente de résultat...</div>
+      </section>
+    </main>
+
+    <footer>
+      <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
+
+

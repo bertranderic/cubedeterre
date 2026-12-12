@@ -1,0 +1,268 @@
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>L'Infini Petit — Galerie d'Éric Bertrand</title>
+  <link rel="stylesheet" href="styles.css" />
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QFHCJPZEF8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-QFHCJPZEF8');
+</script>
+</head>
+<body>
+
+  <section class="hero">
+    <h1>Éric Bertrand</h1>
+    <p>
+      Bienvenue dans mon laboratoire visuel. Passionné par l'exploration du monde invisible, 
+      je documente ici mes observations au microscope — de la complexité des micro-organismes 
+      à la beauté géométrique des cristaux.
+    </p>
+  </section>
+
+  <header class="topbar">
+    <p class="subtitle" style="text-align: center;">
+      <strong>Galerie de Microscopie</strong> — Cliquez sur une image pour l'agrandir • Flèches ← → pour naviguer
+    </p>
+  </header>
+
+  <main>
+    <section class="controls" style="margin-top: 20px;">
+      <input id="search" type="search" placeholder="Rechercher une observation (ex: nématode, sel...)" />
+      <select id="filter">
+        <option value="all">Toutes les catégories</option>
+        <option value="biologie">🔬 Biologie & Micro-organismes</option>
+        <option value="insecte">🐝 Entomologie</option>
+        <option value="mineraux">💎 Minéraux & Cristaux</option>
+        <option value="synthetique">🧵 Fibres & Synthétique</option>
+        <option value="photographie">📸 Macro-photographie</option>
+      </select>
+    </section>
+
+    <section id="gallery" class="gallery">
+      
+      <article class="card" data-tags="biologie" data-desc="Feuille de bouleau à 100×" tabindex="0">
+        <img src="images/feuille-de-bouleau.jpg" data-full="images/feuille-de-bouleau.jpg" alt="Feuille de bouleau à 100×" />
+        <div class="meta">
+          <h3>Bouleau — Feuille (100×)</h3>
+          <p class="desc">Observation d'une feuille de bouleau desséchée.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Aiguille de pin à 100×" tabindex="0">
+        <img src="images/pine-de-pin.jpg" data-full="images/pine-de-pin.jpg" alt="Aiguille de pin au microscope" />
+        <div class="meta">
+          <h3>Pin — Aiguille</h3>
+          <p class="desc">Aiguille de pin observée au microscope numérique.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Épiderme de raisin" tabindex="0">
+        <img src="images/epiderme-de-raisin.jpg" data-full="images/epiderme-de-raisin.jpg" alt="Épiderme de raisin" />
+        <div class="meta">
+          <h3>Raisin — Épiderme</h3>
+          <p class="desc">Structure cellulaire de la peau d'un raisin ; les membranes sont nettement visibles.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Amidon de pomme de terre" tabindex="0">
+        <img src="images/amidon_patate.jpg" data-full="images/amidon_patate.jpg" alt="Amidon de pomme de terre" />
+        <div class="meta">
+          <h3>Amidon — Pomme de terre</h3>
+          <p class="desc">Dépôt obtenu après avoir laissé séjourner une pomme de terre dans l'eau pendant 24h.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Anomalie sur feuille de bouleau" tabindex="0">
+        <img src="images/cercle-bouleau.jpg" data-full="images/cercle-bouleau.jpg" alt="Tache sur feuille de bouleau" />
+        <div class="meta">
+          <h3>Bouleau — Anomalie</h3>
+          <p class="desc">Tache circulaire avec un point central vert d'origine inconnue (Automne).</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Cheveux d'homme brun" tabindex="0">
+        <img src="images/cheveux-homme.jpg" data-full="images/cheveux-homme.jpg" alt="Gros plan de cheveux" />
+        <div class="meta">
+          <h3>Cheveux — Humain</h3>
+          <p class="desc">Cheveux bruns prélevés sur un homme adulte.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Poils pubiens à 100×" tabindex="0">
+        <img src="images/poils-pubien-homme.jpg" data-full="images/poils-pubien-homme.jpg" alt="Poils pubiens" />
+        <div class="meta">
+          <h3>Poils pubiens (100×)</h3>
+          <p class="desc">Prélèvement réalisé sur un sujet masculin de 43 ans.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Salive humaine déshydratée" tabindex="0">
+        <img src="images/salive-deshydratee.jpg" data-full="images/salive-deshydratee.jpg" alt="Salive déshydratée" />
+        <div class="meta">
+          <h3>Salive humaine (100×)</h3>
+          <p class="desc">Lame fixée à la flamme, créant une cristallisation et une teinte orangée.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Sang humain à 400×" tabindex="0">
+        <img src="images/sang.jpg" data-full="images/sang.jpg" alt="Sang humain au microscope" />
+        <div class="meta">
+          <h3>Sang — Globules rouges</h3>
+          <p class="desc">Observation à 400× permettant de distinguer les érythrocytes.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-type="youtube" data-desc="Observation d'un nématode à 40×" tabindex="0">
+        <img src="images/nematode.png" data-full="https://youtube.com/shorts/pIG60mPNAIA" alt="Nématode" />
+        <div class="meta">
+          <h3>Nématode — Vidéo</h3>
+          <p class="desc">Mouvement d'un petit nématode observé à 40× sous éclairage artificiel.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Kyste de protozoaire" tabindex="0">
+        <img src="images/kiste-de-protozoaire.jpg" data-full="images/kiste-de-protozoaire.jpg" alt="Kyste de protozoaire" />
+        <div class="meta">
+          <h3>Protozoaire — Kyste</h3>
+          <p class="desc">Forme de résistance prélevée dans une eau stagnante (7 mois de repos).</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-type="youtube" data-desc="Observation d'un protozoaire à 100×" tabindex="0">
+        <img src="images/danse-cosmique.png" data-full="https://youtube.com/shorts/jAs6BUlBmis" alt="Vidéo de protozoaire" />
+        <div class="meta">
+          <h3>Danse cosmique — Protozoaire</h3>
+          <p class="desc">Vidéo YouTube : comportement d'un protozoaire à 100×.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-type="youtube" data-desc="Observation d'un rotifère à 100×" tabindex="0">
+        <img src="images/rotifere.png" data-full="https://youtube.com/shorts/6DQrIK08MgY" alt="Vidéo de rotifère" />
+        <div class="meta">
+          <h3>Rotifère — Dans le jardin</h3>
+          <p class="desc">Vidéo YouTube : observation d'un rotifère actif à 100×.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Algue unicellulaire de printemps" tabindex="0">
+        <img src="images/algue_unicellulaire.jpg" data-full="images/algue_unicellulaire.jpg" alt="Algue unicellulaire" />
+        <div class="meta">
+          <h3>Algue unicellulaire</h3>
+          <p class="desc">Trouvée dans la neige au printemps 2025 ; on distingue plus de 60 autospores.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="mineraux" data-desc="Cristaux de sel" tabindex="0">
+        <img src="images/crystaux-de-sel.jpg" data-full="images/crystaux-de-sel.jpg" alt="Cristaux de sel" />
+        <div class="meta">
+          <h3>Sel — Cristallisation</h3>
+          <p class="desc">Recristallisation par évaporation thermique (chauffage à la bougie).</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="mineraux" data-type="youtube" data-desc="Observation de cristaux de sel à 40×" tabindex="0">
+        <img src="images/crystaux-sel.jpg" data-full="https://youtube.com/shorts/6CbuChChnWI" alt="Vidéo cristaux de sel" />
+        <div class="meta">
+          <h3>Cristaux de sel — Vidéo</h3>
+          <p class="desc">Formation et structure des cristaux observées à 40×.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="synthetique" data-desc="Fibre de polyester" tabindex="0">
+        <img src="images/fibre-de-polyester.jpg" data-full="images/fibre-de-polyester.jpg" alt="Fibre synthétique" />
+        <div class="meta">
+          <h3>Fibre synthétique</h3>
+          <p class="desc">Examen d'une fibre de couverture présentant une surface irrégulière.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="synthetique" data-desc="Fil de chemise bleu" tabindex="0">
+        <img src="images/fil-de-chemise-bleu.jpg" data-full="images/fil-de-chemise-bleu.jpg" alt="Fibre de chemise bleue" />
+        <div class="meta">
+          <h3>Fil de textile bleu</h3>
+          <p class="desc">Structure multi-brins d'un fil de chemise synthétique.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="insecte photographie" data-desc="Guêpe desséchée" tabindex="0">
+        <img src="images/guepe-desecher.jpg" data-full="images/guepe-desecher.jpg" alt="Macro guêpe" />
+        <div class="meta">
+          <h3>Guêpe — Macro</h3>
+          <p class="desc">Photographie macro d'une guêpe desséchée (vue d'ensemble).</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="photographie" data-desc="Feuille d'érable et eau" tabindex="0">
+        <img src="images/feuille-erable.jpg" data-full="images/feuille-erable.jpg" alt="Feuille d'érable" />
+        <div class="meta">
+          <h3>Érable — Goutte d'eau</h3>
+          <p class="desc">Détail d'une feuille d'érable portant une goutte d'eau.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="photographie" data-desc="Feuille de Kena" tabindex="0">
+        <img src="images/kena.jpg" data-full="images/kena.jpg" alt="Feuille de kena" />
+        <div class="meta">
+          <h3>Kena — Botanique</h3>
+          <p class="desc">Texture et détails d'une feuille de Kena.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="synthetique" data-desc="Poussière de maison avec divers détritus" tabindex="0">
+        <img src="images/poussiere.jpg" data-full="images/poussiere.jpg" alt="Poussière au microscope" />
+        <div class="meta">
+          <h3>Poussière — Débris</h3>
+          <p class="desc">Échantillon domestique révélant un mélange de fibres textiles et de particules organiques.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-type="youtube" data-desc="Observation d'un echantillon de sang à 400×" tabindex="0">
+        <img src="images/sang.jpg" data-full="https://youtube.com/shorts/G0XzIivWO-0?si=Qf1Qho_C7lIBzrNf" alt="Vidéo de sang humain au microscope" />
+        <div class="meta">
+          <h3>Sang — Sur un homme</h3>
+          <p class="desc">Vidéo YouTube : obsevation d'un echantillon de sang a 400×.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Observation d'une supposée diatomée" tabindex="0">
+        <img src="images/diatome.jpg" data-full="images/diatome.jpg" alt="Image d'une diatomée potentielle" />
+        <div class="meta">
+          <h3>Diatomée — Terre, mousseline et eau</h3>
+          <p class="desc">observation d'une diatomée déplaçant des débris végétaux.</p>
+        </div>
+      </article>
+
+      <article class="card" data-tags="biologie" data-desc="Cellules épithéliales buccales colorées au bleu de méthylène" tabindex="0">
+        <img src="images/salive-bleu-methylene.jpg" data-full="images/salive-bleu-methylene.jpg" alt="Noyaux cellulaires de salive colorés au bleu de méthylène" />
+        <div class="meta">
+          <h3>Salive — Noyaux cellulaires</h3>
+          <p class="desc">Coloration au bleu de méthylène révélant les noyaux des cellules épithéliales.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <button class="close" title="Fermer">✕</button>
+    <button class="nav prev" title="Précédent">‹</button>
+    <button class="nav next" title="Suivant">›</button>
+    <div class="lb-content">
+      <img id="lb-img" src="" alt="" />
+      <iframe id="lb-yt" frameborder="0" allowfullscreen></iframe>
+      <div class="lb-info">
+        <h3 id="lb-title"></h3>
+        <p id="lb-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+

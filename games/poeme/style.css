@@ -1,0 +1,140 @@
+﻿:root {
+  --bg-top: #f5efe6;
+  --bg-bottom: #e8dccb;
+  --ink: #2f2520;
+  --ink-soft: #615148;
+  --card: rgba(255, 252, 247, 0.86);
+  --line: #d6c2a8;
+  --accent: #8d5e3b;
+  --shadow: 0 14px 30px rgba(70, 50, 34, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(141, 94, 59, 0.14), transparent 35%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  color: var(--ink);
+  font-family: "Cormorant Garamond", serif;
+}
+
+.page {
+  width: min(900px, 94vw);
+  margin: 24px auto;
+  display: grid;
+  gap: 16px;
+}
+
+.hero,
+.cover-card,
+.toc-card,
+.poem-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.hero {
+  text-align: center;
+  padding: 22px 18px;
+}
+
+.tag {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.author {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: "Manrope", sans-serif;
+}
+
+.cover-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+}
+
+.cover-image {
+  width: min(420px, 100%);
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.credit {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: "Manrope", sans-serif;
+  font-size: 0.88rem;
+}
+
+.poem-card {
+  padding: 18px;
+}
+
+.toc-card {
+  padding: 16px 18px;
+}
+
+.toc-card ul {
+  margin: 0;
+  padding-left: 20px;
+  columns: 2;
+  column-gap: 24px;
+}
+
+.toc-card li {
+  margin: 0 0 6px;
+  break-inside: avoid;
+}
+
+.toc-card a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+
+.toc-card a:hover {
+  border-bottom-color: var(--accent);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+}
+
+.poem-card p {
+  margin: 0 0 14px;
+  font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+  line-height: 1.55;
+}
+
+@media (max-width: 720px) {
+  .toc-card ul {
+    columns: 1;
+    padding-left: 18px;
+  }
+}
