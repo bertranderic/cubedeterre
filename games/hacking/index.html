@@ -383,6 +383,23 @@ print(clair.decode()) # L'art du code`,
 const config = espion({ mode: 'furtif', niveau: 9 });
 config.mode; // Log automatiquement "[Lecture] mode"`,
                 isCustom: false
+            },
+            {
+                id: 'init-7',
+                title: 'Coder sans jamais utiliser la lettre "e" (Lipogramme JS)',
+                category: 'Tours de force',
+                tag: 'Lipogramme & Unicode',
+                description: 'Comment appeler des méthodes natives comme createElement ou getContext sans écrire la lettre "e", grâce à l’échappement Unicode (\\u0065) dans les identifiants et crochets.',
+                code: `// Zéro lettre "e" dans tout le programme !
+var d = docum\\u0065nt; // L'Unicode fonctionne dans les noms de variables
+var c = d["cr\\u0065at\\u0065\\u0045l\\u0065m\\u0065nt"]("canvas");
+var ctx = c["g\\u0065tCont\\u0065xt"]("2d");
+
+// Boucle d'animation sans "e" :
+ctx["fillStyl\\u0065"] = "#000";
+ctx["fillR\\u0065ct"](0, 0, 400, 300);
+window["r\\u0065qu\\u0065stAnimationFram\\u0065"](loop);`,
+                isCustom: false
             }
         ];
 
@@ -430,23 +447,27 @@ config.mode; // Log automatiquement "[Lecture] mode"`,
         }
 
         function highlightSyntax(code) {
-            let escaped = escapeHTML(code);
+            const escaped = escapeHTML(code);
 
-            // Commentaires (# ou //)
-            escaped = escaped.replace(/(#.*$|\/\/.*$)/gm, '<span class="text-slate-500 italic">$1</span>');
+            // Une seule passe Regex : traite soit un commentaire, soit une chaîne, soit un mot-clé, soit un nombre
+            const tokenRegex = /(#.*$|\/\/.*$)|(&quot;.*?&quot;|&#039;.*?&#039;|`.*?`)|\b(def|return|import|from|for|in|if|else|elif|lambda|print|const|let|var|function|new|class|async|await|try|catch)\b|\b(\d+)\b/gm;
 
-            // Chaînes de caractères
-            escaped = escaped.replace(/(&quot;.*?&quot;|&#039;.*?&#039;|`.*?`)/g, '<span class="text-amber-300">$1</span>');
-
-            // Mots-clés Python & JS
-            const keywords = /\b(def|return|import|from|for|in|if|else|elif|lambda|print|const|let|var|function|new|class|async|await|try|catch)\b/g;
-            escaped = escaped.replace(keywords, '<span class="text-cyberCyan font-medium">$1</span>');
-
-            // Nombres
-            escaped = escaped.replace(/\b(\d+)\b/g, '<span class="text-cyberEmerald">$1</span>');
-
-            return escaped;
-        }
+            return escaped.replace(tokenRegex, (match, comment, str, keyword, number) => {
+                if (comment) {
+                    return `<span class="text-slate-500 italic">${comment}</span>`;
+                }
+                if (str) {
+                    return `<span class="text-amber-300">${str}</span>`;
+                }
+                if (keyword) {
+                    return `<span class="text-cyberCyan font-medium">${keyword}</span>`;
+                }
+                if (number) {
+                    return `<span class="text-cyberEmerald">${number}</span>`;
+                }
+                return match;
+            });
+}
 
         // =========================================================================
         // 4. RENDU DES CARTES & FILTRAGE
