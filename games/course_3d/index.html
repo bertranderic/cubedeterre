@@ -54,8 +54,16 @@
             }
         }
     </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-57S6MFZ5');</script>
+    <!-- End Google Tag Manager -->
 </head>
 <body>
+<!-- Ces deux valeurs sont mises à jour par JavaScript pendant la partie. -->
 <table id="score" aria-label="Tableau des scores">
     <tbody>
         <tr><th scope="row">Points</th><td id="score-value">0</td></tr>
@@ -72,7 +80,8 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    // 1. Scène, brouillard d'horizon et caméra
+    // Three.js utilise une scène pour contenir les objets, une caméra pour les cadrer
+    // et un renderer pour dessiner l'image dans le canvas ajouté à la page.
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x38bdf8);
     scene.fog = new THREE.Fog(0x38bdf8, 30, 90); // Cache l'apparition des tronçons au loin
@@ -95,12 +104,13 @@
     const loader = new GLTFLoader();
 
     // =========================================================================
-    // 3. ASSEMBLAGE AUTOMATIQUE DES TRONÇONS DE ROUTE BOUT À BOUT
+    // ROUTE : les modèles sont chargés de façon asynchrone, puis réutilisés en boucle.
     // =========================================================================
     const troncons = [];
     const NB_TRONCONS = 25;     // Nombre de morceaux collés à la chaîne
     let longueurTroncon = 0;    // Sera calculée automatiquement au chargement
 
+    // Le callback ne s'exécute qu'une fois le fichier GLB téléchargé et décodé.
     loader.load('images_3d/routes/route_droite.glb', (gltf) => {
         const modele = gltf.scene;
 
@@ -115,6 +125,7 @@
         const ESPACE_RACCORD = 0.1; // Ajuste entre 0.05 (trait fin) et 0.4 (gros écart)
         longueurTroncon = taille.z + ESPACE_RACCORD;
 
+        // Chaque clone est placé derrière le précédent pour créer une route continue.
         for (let i = 0; i < NB_TRONCONS; i++) {
             const morceau = modele.clone();
             morceau.position.z = -i * longueurTroncon;
@@ -126,7 +137,8 @@
     // =========================================================================
     // 4. CHARGEMENT DE TA VOITURE
     // =========================================================================
-    // 1. Définis l'angle de départ de ta voiture en haut (teste Math.PI pour 180°, ou -Math.PI / 2)
+    // Les objets GLB peuvent avoir une orientation différente : cet angle aligne
+    // la voiture du joueur et les voitures obstacles dans le même sens.
     const ANGLE_BASE = Math.PI; // Math.PI = 180 degrés
 
     let voiture = null;
@@ -139,7 +151,8 @@
         voiture.rotation.y = ANGLE_BASE;
     });
 
-    // 5. Contrôles clavier (Flèches Gauche / Droite ou A / D)
+    // Les événements clavier ne déplacent pas directement la voiture : ils mémorisent
+    // quelles touches sont enfoncées, puis la boucle d'animation les lit à chaque image.
     const touches = { gauche: false, droite: false };
     window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') touches.gauche = true;
@@ -153,17 +166,20 @@
 
 
     // =========================================================================
-    // 5. CHARGEMENT DE LA VOITURE OBSTACLE (QUI ROULE DANS TON SENS)
+    // OBSTACLES : les voies sont des positions horizontales (axe X) sur la route.
     // =========================================================================
     const VOIES = [-3, 0, 3];
 
     function choisirVoieLibre(voitureAutre) {
+        // Évite de choisir la voie actuellement occupée par l'autre voiture obstacle.
         const voiesLibres = VOIES.filter((voie) => !voitureAutre || voie !== voitureAutre.position.x);
         return voiesLibres[Math.floor(Math.random() * voiesLibres.length)];
     }
 
+    // Les références restent null jusqu'à la fin du chargement des modèles.
     let voiture_obstacle = null;
     let voiture_obstacle2 = null;
+    // Les trois cônes sont regroupés afin de pouvoir les déplacer comme un seul obstacle.
     const rangeeCones = new THREE.Group();
     rangeeCones.visible = false;
     scene.add(rangeeCones);
@@ -173,6 +189,7 @@
     let depassementsDepuisCones = 0;
     let intervalleCones = 3 + Math.floor(Math.random() * 4);
 
+    // On clone le modèle pour obtenir trois cônes sans charger trois fichiers.
     loader.load('images_3d/objets/cone.glb', (gltf) => {
         for (let i = 0; i < 3; i++) {
             const cone = gltf.scene.clone(true);
@@ -194,7 +211,7 @@
 
 
     // =========================================================================
-    // 5. CHARGEMENT DE LA VOITURE OBSTACLE 2 (QUI ROULE DANS TON SENS)
+    // Chargement du deuxième modèle d'obstacle.
     // =========================================================================
     loader.load('images_3d/voitures/auto3.glb', (gltf) => {
         voiture_obstacle2 = gltf.scene;
@@ -205,8 +222,9 @@
     });
 
     // =========================================================================
-    // 6. BOUCLE D'ANIMATION : ROUTE + VOITURE JOUEUR + OBSTACLE LENT
+    // RÈGLES DE JEU : vitesses, score et état courant de la partie.
     // =========================================================================
+    // La route avance plus vite que les obstacles : ils semblent donc reculer vers le joueur.
     let vitesseRoute = 0.6;
     const VITESSE_MAX = 1.8;
     const ACCELERATION_ROUTE = 0.015;
@@ -221,6 +239,7 @@
     const cookieMeilleurScore = document.cookie.split('; ').find((cookie) => cookie.startsWith('meilleurScore='));
     const scoreEnregistre = cookieMeilleurScore ? Number.parseInt(cookieMeilleurScore.split('=')[1], 10) : 0;
     let meilleurScore = Number.isFinite(scoreEnregistre) && scoreEnregistre >= 0 ? scoreEnregistre : 0;
+    // L'état sert à interrompre la conduite normale pendant la sortie de route ou après la fin.
     const ecranGameOver = document.getElementById('game-over');
     let etatJeu = 'en-cours';
     let debutCollision = 0;
@@ -234,6 +253,7 @@
         window.location.reload();
     });
 
+    // Met à jour à la fois le score affiché et le meilleur score enregistré dans un cookie.
     function ajouterPoint() {
         points += 1;
         valeurScore.textContent = String(points);
@@ -245,6 +265,7 @@
     }
 
     function commencerSortieRoute() {
+        // On mémorise la position de départ pour animer la sortie de route progressivement.
         etatJeu = 'sortie-route';
         debutCollision = performance.now();
         positionCollision = voiture.position.clone();
@@ -252,6 +273,7 @@
     }
 
     function disperserCones() {
+        // Détache chaque cône du groupe et lui donne une trajectoire indépendante.
         for (const cone of cones) {
             const position = cone.getWorldPosition(new THREE.Vector3());
             const quaternion = cone.getWorldQuaternion(new THREE.Quaternion());
@@ -282,6 +304,7 @@
     }
 
     function animerConesDisperses(deltaTemps) {
+        // Parcours à rebours pour pouvoir retirer des cônes de la liste sans en sauter.
         for (let i = conesEnDispersion.length - 1; i >= 0; i--) {
             const cone = conesEnDispersion[i];
             cone.age += deltaTemps;
@@ -304,6 +327,7 @@
     }
 
     function detecterCollision(voitureJoueur, obstacle) {
+        // Les boîtes englobantes 3D permettent de tester rapidement le chevauchement.
         voitureJoueur.updateWorldMatrix(true, true);
         obstacle.updateWorldMatrix(true, true);
         const boiteJoueur = new THREE.Box3().setFromObject(voitureJoueur);
@@ -314,11 +338,13 @@
     function animer() {
         requestAnimationFrame(animer);
         const maintenant = performance.now();
+        // deltaTemps rend les mouvements cohérents même si la fréquence d'images varie.
         const deltaTemps = Math.min((maintenant - derniereImage) / 1000, 0.05);
         const facteurTemps = deltaTemps * 60;
         derniereImage = maintenant;
         animerConesDisperses(deltaTemps);
 
+        // Pendant la sortie de route, on joue l'animation puis on arrête les mises à jour du jeu.
         if (etatJeu === 'sortie-route') {
             const progression = Math.min((performance.now() - debutCollision) / DUREE_SORTIE_ROUTE, 1);
             voiture.position.x = positionCollision.x + directionSortie * 4 * progression;
@@ -347,12 +373,14 @@
             for (const morceau of troncons) {
                 morceau.position.z += vitesseRoute * facteurTemps;
                 if (morceau.position.z > longueurTroncon) {
+                    // Replace un morceau sorti de l'écran à l'arrière de toute la file.
                     morceau.position.z -= longueurTotale;
                 }
             }
         }
 
-        // 2. Déplacement de la voiture obstacle
+        // Chaque obstacle se déplace vers le joueur à une vitesse relative à la route.
+        // Une fois dépassé, il rapporte un point puis repart au loin sur une autre voie.
         if (voiture_obstacle) {
             voiture_obstacle.position.z += (vitesseRoute - VITESSE_OBSTACLE) * facteurTemps;
 
@@ -365,7 +393,7 @@
         }
 
 
-         // 2. Déplacement de la voiture obstacle2
+        // Le deuxième obstacle est parfois remplacé par une rangée de cônes.
         if (voiture_obstacle2) {
             voiture_obstacle2.position.z += (vitesseRoute - VITESSE_OBSTACLE2) * facteurTemps;
             if (rangeeConesActive) {
@@ -379,6 +407,7 @@
                     rangeeConesActive = false;
                     rangeeCones.visible = false;
                 } else {
+                    // L'intervalle est tiré à nouveau après chaque rangée de cônes.
                     depassementsDepuisCones += 1;
                     if (depassementsDepuisCones >= intervalleCones && conesPrets) {
                         rangeeConesActive = true;
@@ -397,7 +426,7 @@
             }
         }
 
-        // 3. Déplacement de ta voiture (avec un braquage doux de 0.15 rad au lieu de 12)
+        // La voiture reste à l'écran ; les touches la déplacent latéralement sur l'axe X.
         if (voiture) {
             if (touches.gauche && voiture.position.x > -BORD_ROUTE) {
                 voiture.position.x -= VITESSE_VIRAGE * facteurTemps;
@@ -411,6 +440,7 @@
         }
 
         if (voiture) {
+            // Les cônes font perdre 3 points et sont dispersés ; les voitures terminent la course.
             const collisionAvecCone = rangeeConesActive && cones.some((cone) => detecterCollision(voiture, cone));
             if (collisionAvecCone) {
                 points -= 3;
