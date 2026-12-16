@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700&family=Teko:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="../../share-score.js"></script>
     <script src="script.js" defer></script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -33,7 +34,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <p>Utilise les flèches du clavier pour survivre le plus longtemps possible.</p>
             </div>
 
-            <canvas id="game-board" width="500" height="500"></canvas>
+            <div class="game-stage">
+                <canvas id="game-board" width="500" height="500"></canvas>
+                <section id="game-over-screen" class="game-over-screen" aria-live="polite" hidden>
+                    <p class="end-kicker">Fin de partie</p>
+                    <h2>GAME OVER</h2>
+                    <p id="final-score">Score : 0</p>
+                    <button id="share-score-button" class="share-score-button" type="button">Défier un ami</button>
+                    <button id="restart-button" class="reset" type="button">Rejouer</button>
+                </section>
+            </div>
 
             <div class="all-score" aria-label="Tableau des scores">
                 <h3>Score <span id="score"></span></h3>

@@ -1,5 +1,6 @@
 const canvas = document.getElementById("canvasJeu");
 const ctx = canvas.getContext("2d");
+const shareScoreButton = document.getElementById("share-score-button");
 
 // --- CHARGEMENT DES IMAGES ---
 const imgBibi = new Image();
@@ -90,6 +91,7 @@ window.addEventListener("keydown", (e) => {
             particules = [];
             gameOver = false;
             xBibi = 0;
+            shareScoreButton.hidden = true;
         }
     }
 });
@@ -170,6 +172,7 @@ function majJeu() {
             recommencerEtoile = true;
             if (vies <= 0) {
                 gameOver = true;
+                shareScoreButton.hidden = false;
             }
         }
 
@@ -223,6 +226,10 @@ function majJeu() {
     // Demander le prochain rafraîchissement d'écran
     requestAnimationFrame(majJeu);
 }
+
+shareScoreButton.addEventListener("click", function () {
+    partagerScore({ nomJeu: "Bibi attrape les étoiles", score, unite: "étoiles", bouton: this });
+});
 
 // Lancer le jeu une fois les éléments prêts
 requestAnimationFrame(majJeu);

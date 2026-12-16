@@ -1,146 +1,57 @@
-const responses = ["b", "c", "b", "a", "a"];
-const emojis = ["✔️", "✨", "👀", "😭", "👎"];
+const bonnesReponses = [
+    "Léonard de Vinci",
+    "Impressionnisme",
+    "Rome",
+    "Vincent van Gogh",
+    "Wassily Kandinsky",
+];
+const questions = Array.from(document.querySelectorAll(".question-card"));
+const directive = document.querySelector(".directive");
+const boutonValider = document.getElementById("submit-quiz");
+const resultat = document.getElementById("quiz-result");
+const scoreFinal = document.getElementById("result-score");
+const shareScoreButton = document.getElementById("share-score-button");
+let dernierScore = 0;
 
+function valider() {
+    if (boutonValider.disabled) return;
 
-const radios1 = document.getElementsByName('premier-formulaire');
-const radios2 = document.getElementsByName('deuxieme-formulaire');
-const radios3 = document.getElementsByName('troisieme-formulaire');
-const radios4 = document.getElementsByName('quatrieme-formulaire');
-const radios5 = document.getElementsByName('cinquieme-formulaire');
-let elements1 = document.querySelectorAll('.form-1');
-let elements2 = document.querySelectorAll('.form-2');
-let elements3 = document.querySelectorAll('.form-3');
-let elements4 = document.querySelectorAll('.form-4');
-let elements5 = document.querySelectorAll('.form-5');
+    let score = 0;
+    questions.forEach((question, index) => {
+        const selection = question.querySelector("input:checked");
+        const bonneReponse = selection && selection.value === bonnesReponses[index];
+        if (bonneReponse) score += 1;
+        question.style.borderColor = bonneReponse ? "#6ee7a8" : "#ff8585";
+        question.style.backgroundColor = bonneReponse
+            ? "rgba(36, 132, 82, 0.5)"
+            : "rgba(143, 38, 48, 0.48)";
+        question.querySelectorAll("input").forEach((input) => {
+            input.disabled = true;
+        });
+    });
 
-let selectedValue1 = '';
-let selectedValue2 = '';
-let selectedValue3 = '';
-let selectedValue4 = '';
-let selectedValue5 = '';
-let erreur = 0;
-function valider(){ 
-    for (const radio of radios1) {
-        if (radio.checked) {
-            selectedValue1 = radio.value;
+    boutonValider.disabled = true;
+    dernierScore = score;
+    directive.textContent = `${score}/5 bonnes réponses.`;
+    scoreFinal.textContent = `${score} sur 5`;
+    resultat.hidden = false;
+}
 
-            if (selectedValue1 === "Léonard de Vinci") {
-                let elements1 = document.querySelectorAll('.form-1');
-                elements1.forEach(element => {
-                    element.style.backgroundColor = 'blue'; // Change la couleur de fond pour tous les éléments avec la classe .form-1
-                });
-            }
-            else if(selectedValue1 !== "Léonard de Vinci" ){
-                elements1 = document.querySelectorAll('.form-1');
-                elements1.forEach(element =>{
-                    element.style.backgroundColor = 'red';
-                    erreur +=1;
-                })
-            }
-        }
+shareScoreButton.addEventListener("click", function () {
+    partagerScore({ nomJeu: "Quiz sur l'art", score: dernierScore, unite: "bonnes réponses sur 5", bouton: this });
+});
 
-    }
-    for (const radio of radios2) {
-        if (radio.checked) {
-            selectedValue2 = radio.value;
-
-            if (selectedValue2 === "Impressionnisme") {
-                elements2 = document.querySelectorAll('.form-2');
-                elements2.forEach(element => {
-                    element.style.backgroundColor = 'blue'; // Change la couleur de fond pour tous les éléments avec la classe .form-1
-                });
-            }
-            else if(selectedValue1 !== "Impressionnisme" ){
-                elements2 = document.querySelectorAll('.form-2');
-                elements2.forEach(element =>{
-                    element.style.backgroundColor = 'red';
-                    erreur +=1;
-                })
-            }
-        }
-    }
-    for (const radio of radios3) {
-        if (radio.checked) {
-            selectedValue3 = radio.value;
-
-            if (selectedValue3 === "Rome") {
-                elements3 = document.querySelectorAll('.form-3');
-                elements3.forEach(element => {
-                    element.style.backgroundColor = 'blue'; // Change la couleur de fond pour tous les éléments avec la classe .form-1
-                });
-            }
-            else if(selectedValue3 !== "Rome" ){
-                elements3 = document.querySelectorAll('.form-3');
-                elements3.forEach(element =>{
-                    element.style.backgroundColor = 'red';
-                    erreur +=1;
-                })
-            }
-        }
-    }
-    for (const radio of radios4) {
-        if (radio.checked) {
-            selectedValue4 = radio.value;
-
-            if (selectedValue4 === "Vincent van Gogh") {
-                elements4 = document.querySelectorAll('.form-4');
-                elements4.forEach(element => {
-                    element.style.backgroundColor = 'blue'; // Change la couleur de fond pour tous les éléments avec la classe .form-1
-                });
-            }
-            else if(selectedValue4 !== "Vincent van Gogh" ){
-                elements4 = document.querySelectorAll('.form-4');
-                elements4.forEach(element =>{
-                    element.style.backgroundColor = 'red';
-                    erreur +=1;
-                })
-            }
-        }
-    }
-    for (const radio of radios5) {
-        if (radio.checked) {
-            selectedValue5 = radio.value;
-
-            if (selectedValue5 === "Wassily Kandinsky") {
-                elements5 = document.querySelectorAll('.form-5');
-                elements5.forEach(element => {
-                    element.style.backgroundColor = 'blue'; // Change la couleur de fond pour tous les éléments avec la classe .form-1
-                });
-            }
-            else if(selectedValue5 !== "Wassily Kandinsky" ){
-                elements5 = document.querySelectorAll('.form-5');
-                elements5.forEach(element =>{
-                    element.style.backgroundColor = 'red';
-                    erreur +=1;
-                })
-            }
-        }
-    }
-    if (erreur == 0){
-        document.querySelector('.directive').textContent = "✔️ Barvo ! Vous avez fait 0 erreur!"
-        erreur = 0
-    }
-    else if(erreur == 1){
-        document.querySelector('.directive').textContent = "✨ Vous avez fait une erreur! allez faites mieux !"
-
-        erreur = 0
-    }
-    else if(erreur == 2){
-        document.querySelector('.directive').textContent ="👀 Oupp! Vous commencer mal, mais c'est bon pareil!"
-        erreur = 0
-    }
-    else if(erreur == 3){
-        document.querySelector('.directive').textContent ="😭 C'est mauvais, vous pouvez faire mieux!"
-        erreur = 0
-    }
-    else if(erreur == 4){
-        document.querySelector('.directive').textContent ="👎 C'est tres tres mauvais, recommencer!"
-        erreur = 0
-    }
-    else if(erreur == 5){
-        document.querySelector('.directive').textContent ="👎 Habitez vous la terre!"
-        erreur = 0
-    }
-
-}   
-    
+document.getElementById("play-again").addEventListener("click", () => {
+    questions.forEach((question) => {
+        question.style.borderColor = "";
+        question.style.backgroundColor = "";
+        question.querySelectorAll("input").forEach((input, index) => {
+            input.disabled = false;
+            input.checked = index === 0;
+        });
+    });
+    boutonValider.disabled = false;
+    dernierScore = 0;
+    directive.innerHTML = 'Clique sur <strong>Valider le quiz</strong> pour afficher ton résultat.';
+    resultat.hidden = true;
+});

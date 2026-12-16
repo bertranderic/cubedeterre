@@ -92,6 +92,32 @@ body, html {
     text-shadow: 0 0 8px rgba(0, 255, 170, 0.75);
 }
 
+#restart-game {
+    padding: 12px 20px;
+    border: 1px solid rgba(0, 255, 170, 0.55);
+    border-radius: 8px;
+    color: #06120d;
+    font: 700 0.85rem 'Press Start 2P', monospace;
+    background: linear-gradient(180deg, #9affdf, #00ffaa);
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(0, 255, 170, 0.28);
+}
+
+#restart-game:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.share-score-button {
+    padding: 12px 20px;
+    border: 1px solid rgba(0, 255, 170, 0.55);
+    border-radius: 8px;
+    color: #06120d;
+    font: 700 0.85rem 'Press Start 2P', monospace;
+    background: linear-gradient(180deg, #9affdf, #00ffaa);
+    cursor: pointer;
+}
+
 /* Animation clignotante pour le texte "Appuyez sur Y" */
 .blink {
     animation: clignotement 1.2s infinite;

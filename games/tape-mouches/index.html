@@ -53,9 +53,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
 
             <h2 id="gameOverMessage" class="game-over">Game Over</h2>
+            <p id="gameOverResult" class="game-over-result game-over">Score : 0 mouche écrasée</p>
+            <button id="share-score-game-over" class="game-over share-score-button" type="button">Défier un ami</button>
             <button id="reloadButton" class="game-over">Rejouer</button>
 
             <h2 id="partieGagnerMessage" class="partie-gagnerId">Bravo, tu as gagné</h2>
+            <p id="partieGagnerResult" class="partie-gagner-result partie-gagnerId">Toutes les mouches sont écrasées !</p>
+            <button id="share-score-win" class="partie-gagnerId share-score-button" type="button">Défier un ami</button>
             <button id="reloadButtonGagner" class="partie-gagnerId">Rejouer</button>
 
             <audio id="tape-mouche" src="../../assets/sons/sons_mouche/taper_mouches.wav"></audio>
@@ -68,6 +72,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <footer>
         <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
     </footer>
+    <script src="../../share-score.js"></script>
     <script src="scripts/constancesEtVariables.js"></script>
     <script src="scripts/difficulterBoutons.js"></script>
     <script src="scripts/commencerPartie.js"></script>

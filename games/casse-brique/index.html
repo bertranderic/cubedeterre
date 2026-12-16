@@ -32,11 +32,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <h1>VICTOIRE</h1>
             <h4 id="victory-score">Score final : 0</h4>
             <h4 class="blink">Tu as termine tous les niveaux !</h4>
+            <button class="share-score-button" type="button">Défier un ami</button>
+            <button id="victory-restart" type="button">Rejouer</button>
+        </div>
+
+        <div id="game-over-screen" style="display: none;" role="status" aria-live="polite">
+            <h1>PARTIE TERMINÉE</h1>
+            <h4 id="game-over-score">Score final : 0</h4>
+            <h4 class="blink">Tes trois vies sont épuisées.</h4>
+            <button class="share-score-button" type="button">Défier un ami</button>
+            <button id="game-over-restart" type="button">Rejouer</button>
         </div>
         
         <!-- Canevas de jeu -->
         <canvas id="game-board" width="700" height="400"></canvas>
     </div>
+    <script src="../../share-score.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

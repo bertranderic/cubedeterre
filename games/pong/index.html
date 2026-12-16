@@ -34,6 +34,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
             <div class="playground">
                 <canvas id="canvas" aria-label="Zone de jeu pong"></canvas>
+                <section id="game-over-screen" class="game-over-screen" aria-live="polite" hidden>
+                    <p class="end-kicker">Fin de partie</p>
+                    <h2>La balle est passée !</h2>
+                    <p id="final-result"></p>
+                    <button id="share-score-button" class="share-score-button" type="button">Défier un ami</button>
+                    <button id="restart-button" type="button">Rejouer</button>
+                </section>
             </div>
         </main>
 
@@ -41,6 +48,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
         </footer>
 
+        <script src="../../share-score.js"></script>
         <script src="canvasengine-1.3.2.all.min.js"></script>
         <script src="script.js"></script>
     </body>

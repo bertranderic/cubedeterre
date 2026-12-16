@@ -93,6 +93,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 			</div>
 		</section>
 
+		<section id="endGamePanel" class="end-game-overlay" aria-live="polite" hidden>
+			<div class="end-game-card card">
+				<p class="end-game-kicker">Partie terminée</p>
+				<h2>Feuille de score complétée</h2>
+				<p id="finalScore"></p>
+				<button id="share-score-button" class="btn btn-primary" type="button">Défier un ami</button>
+				<button id="playAgainBtn" class="btn btn-primary" type="button">Rejouer</button>
+			</div>
+		</section>
+
 		<section class="card rules-card">
 			<h2>Regles completes</h2>
 			<ol>
@@ -113,6 +123,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 		</section>
 	</main>
 
+	<script src="../../share-score.js"></script>
 	<script src="yum.js"></script>
 </body>
 </html>

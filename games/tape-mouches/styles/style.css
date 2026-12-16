@@ -211,6 +211,13 @@ button:active {
   font-family: "Fredericka the Great", cursive;
 }
 
+.game-over-result,
+.partie-gagner-result {
+  color: var(--text-soft);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
 #gameOverMessage {
   color: #ffe2e2;
   background: rgba(143, 21, 21, 0.86);

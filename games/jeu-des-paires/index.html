@@ -33,8 +33,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 </div>
 
                 <canvas id="myCanvas" width="500" height="500"></canvas>
+                <section id="result-overlay" class="result-overlay" aria-live="polite" hidden>
+                    <p class="result-kicker">Mission accomplie</p>
+                    <h2>Toutes les paires trouvées !</h2>
+                    <p id="result-details"></p>
+                    <button id="share-score-button" class="share-score-button" type="button">Défier un ami</button>
+                    <button id="result-replay" type="button">Rejouer</button>
+                </section>
                 <div id="autres">
-                    <button id="bouton-jouer">Mélanger les cartes et jouer</button>
+                    <button id="bouton-jouer" type="button">Mélanger les cartes et jouer</button>
                     <div class="timer-shell">
                         <div class="timer-head">
                             <span class="timer-title">Chrono mission</span>
@@ -50,6 +57,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <footer>
            <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
         </footer>
+        <script src="../../share-score.js"></script>
         <script src="script.js"></script>
 
     </body>

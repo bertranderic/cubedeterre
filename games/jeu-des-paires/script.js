@@ -17,6 +17,15 @@ let image_pige = [];
 let game_over = 0;
 let temps = 0;
 let timerId = null;
+let coups = 0;
+let partieCommencee = false;
+let cartesVerrouillees = true;
+let cartesTrouvees = new Set();
+let attenteErreur = null;
+let apercuCartesId = null;
+const resultOverlay = document.getElementById("result-overlay");
+const resultDetails = document.getElementById("result-details");
+const shareScoreButton = document.getElementById("share-score-button");
 
 var mes_images = [
     new Image(),
@@ -37,22 +46,22 @@ var mes_images = [
     new Image(),
 ];
 
-mes_images[0].src = "../../../assets/images/img_paire/vaiseau_2_75.png";
-mes_images[1].src = "../../../assets/images/img_paire/vaiseau_3_75.png";
-mes_images[2].src = "../../../assets/images/img_paire/vaiseau_4_75.png";
-mes_images[3].src = "../../../assets/images/img_paire/vaiseau_5_75.png";
-mes_images[4].src = "../../../assets/images/img_paire/vaiseau_6_75.png";
-mes_images[5].src = "../../../assets/images/img_paire/vaiseau_7_75.png";
-mes_images[6].src = "../../../assets/images/img_paire/vaiseau_8_75.png";
-mes_images[7].src = "../../../assets/images/img_paire/vaiseau_9_75.png";
-mes_images[8].src = "../../../assets/images/img_paire/vaiseau_2_75.png";
-mes_images[9].src = "../../../assets/images/img_paire/vaiseau_3_75.png";
-mes_images[10].src = "../../../assets/images/img_paire/vaiseau_4_75.png";
-mes_images[11].src = "../../../assets/images/img_paire/vaiseau_5_75.png";
-mes_images[12].src = "../../../assets/images/img_paire/vaiseau_6_75.png";
-mes_images[13].src = "../../../assets/images/img_paire/vaiseau_7_75.png";
-mes_images[14].src = "../../../assets/images/img_paire/vaiseau_8_75.png";
-mes_images[15].src = "../../../assets/images/img_paire/vaiseau_9_75.png";
+mes_images[0].src = "../../assets/images/img_paire/vaiseau_2_75.png";
+mes_images[1].src = "../../assets/images/img_paire/vaiseau_3_75.png";
+mes_images[2].src = "../../assets/images/img_paire/vaiseau_4_75.png";
+mes_images[3].src = "../../assets/images/img_paire/vaiseau_5_75.png";
+mes_images[4].src = "../../assets/images/img_paire/vaiseau_6_75.png";
+mes_images[5].src = "../../assets/images/img_paire/vaiseau_7_75.png";
+mes_images[6].src = "../../assets/images/img_paire/vaiseau_8_75.png";
+mes_images[7].src = "../../assets/images/img_paire/vaiseau_9_75.png";
+mes_images[8].src = "../../assets/images/img_paire/vaiseau_2_75.png";
+mes_images[9].src = "../../assets/images/img_paire/vaiseau_3_75.png";
+mes_images[10].src = "../../assets/images/img_paire/vaiseau_4_75.png";
+mes_images[11].src = "../../assets/images/img_paire/vaiseau_5_75.png";
+mes_images[12].src = "../../assets/images/img_paire/vaiseau_6_75.png";
+mes_images[13].src = "../../assets/images/img_paire/vaiseau_7_75.png";
+mes_images[14].src = "../../assets/images/img_paire/vaiseau_8_75.png";
+mes_images[15].src = "../../assets/images/img_paire/vaiseau_9_75.png";
 
 function dessinerGrille() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -126,8 +135,21 @@ function shuffleArray(array) {
 }
 
 function reinitialiserPartie() {
+    arreterMinuteur();
     game_over = 0;
     display = 0;
+    coups = 0;
+    partieCommencee = false;
+    cartesVerrouillees = true;
+    cartesTrouvees.clear();
+    if (attenteErreur !== null) {
+        clearTimeout(attenteErreur);
+        attenteErreur = null;
+    }
+    if (apercuCartesId !== null) {
+        clearTimeout(apercuCartesId);
+        apercuCartesId = null;
+    }
     col_2.length = 0;
     row_2.length = 0;
     image_pige.length = 0;
@@ -135,6 +157,8 @@ function reinitialiserPartie() {
     dessinerGrille();
     shuffleArray(mes_images);
     resetMinuteur();
+    resultOverlay.hidden = true;
+    bouton.textContent = "Mélanger les cartes et jouer";
 }
 
 reinitialiserPartie();
@@ -145,7 +169,9 @@ bouton.addEventListener("click", function () {
     let y = 0;
 
     reinitialiserPartie();
+    partieCommencee = true;
     demarrerMinuteur();
+    bouton.textContent = "Recommencer la partie";
 
     for (let i = 0; i < mes_images.length; i++) {
         ctx.drawImage(mes_images[i], x, y, 125, 125);
@@ -156,21 +182,33 @@ bouton.addEventListener("click", function () {
         }
     }
 
-    setTimeout(function () {
+    apercuCartesId = setTimeout(function () {
+        apercuCartesId = null;
+        if (!partieCommencee) return;
         dessinerGrille();
+        cartesVerrouillees = false;
     }, 1000);
+});
+document.getElementById("result-replay").addEventListener("click", function () {
+    bouton.click();
+});
+shareScoreButton.addEventListener("click", function () {
+    partagerScore({ nomJeu: "Jeu des paires", score: coups, unite: "coups", bouton: this });
 });
 
 // Quand on clique sur une carte.
 canvas.addEventListener("click", function (event) {
-    let x = event.clientX - canvas.getBoundingClientRect().left;
-    let y = event.clientY - canvas.getBoundingClientRect().top;
+    if (!partieCommencee || cartesVerrouillees || game_over === 16 || display >= 2) return;
+    const rect = canvas.getBoundingClientRect();
+    let x = (event.clientX - rect.left) * canvas.width / rect.width;
+    let y = (event.clientY - rect.top) * canvas.height / rect.height;
 
     col = Math.floor(x / longeur);
     row = Math.floor(y / longeur);
 
     if (col >= 0 && col < 4 && row >= 0 && row < 4) {
         const index = row * 4 + col;
+        if (cartesTrouvees.has(index) || (col_2[0] === col && row_2[0] === row)) return;
         ctx.drawImage(mes_images[index], col * longeur, row * longeur, longeur, longeur);
 
         col_2.push(col);
@@ -179,8 +217,12 @@ canvas.addEventListener("click", function (event) {
         display += 1;
 
         if (display == 2) {
+            coups += 1;
+            cartesVerrouillees = true;
             if (image_pige[0].isEqualNode(image_pige[1])) {
                 game_over += 2;
+                cartesTrouvees.add(row_2[0] * 4 + col_2[0]);
+                cartesTrouvees.add(row_2[1] * 4 + col_2[1]);
                 col_2.length = 0;
                 row_2.length = 0;
                 image_pige.length = 0;
@@ -188,13 +230,14 @@ canvas.addEventListener("click", function (event) {
 
                 if (game_over == 16) {
                     arreterMinuteur();
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    ctx.font = "48px serif";
-                    ctx.fillStyle = "#ffffff";
-                    ctx.fillText("Bravo, tu as ete rapide!", 20, 200);
+                    partieCommencee = false;
+                    resultDetails.textContent = `${coups} coups · ${Math.floor(temps / 60).toString().padStart(2, "0")}:${(temps % 60).toString().padStart(2, "0")}`;
+                    resultOverlay.hidden = false;
+                    bouton.textContent = "Rejouer";
                 }
+                if (game_over < 16) cartesVerrouillees = false;
             } else {
-                setTimeout(function () {
+                attenteErreur = setTimeout(function () {
                     ctx.clearRect(col_2[0] * 125, row_2[0] * 125, 125 - 1, 125 - 1);
                     ctx.clearRect(col_2[1] * 125, row_2[1] * 125, 125 - 1, 125 - 1);
                     ctx.strokeStyle = "rgb(249, 163, 44)";
@@ -205,6 +248,8 @@ canvas.addEventListener("click", function (event) {
                     row_2.length = 0;
                     image_pige.length = 0;
                     display = 0;
+                    cartesVerrouillees = false;
+                    attenteErreur = null;
                 }, 1000);
             }
         }

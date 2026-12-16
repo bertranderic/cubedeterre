@@ -28,6 +28,7 @@ let imagesChargees = 0;
 let niveau = 1;
 let sequenceClavier = "";
 let paddlePosX = 300;
+let imgPaddleInitial;
 let boulePosX = 340;
 let bouleVitesseX = 3;
 let bouleVitesseY = -3;
@@ -36,6 +37,7 @@ let vies = 3;
 let score = 0;
 let briquesDetruites = 0;
 let victoireAffichee = false;
+let partieTerminee = false;
 const vitesseInitiale = 3;
 const bonusVitesseParBrique = 0.03;
 const vitesseMax = 8;
@@ -185,6 +187,7 @@ function chargerLesSprites() {
     imgPaddle = new Image();
     imgPaddle.src = `images/sprites-orange.png`;
     imgPaddle.onload = function() {
+        imgPaddleInitial = imgPaddle;
         verifierChargement();
     };
 
@@ -336,6 +339,7 @@ function calculerScoreFinal() {
 function afficherEcranVictoire() {
     if (victoireAffichee) return;
     victoireAffichee = true;
+    partieTerminee = true;
     jeuLance = false;
     const ecranAccueil = document.getElementById("start-screen");
     const canvasElement = document.getElementById("game-board");
@@ -358,9 +362,50 @@ function afficherEcranVictoire() {
     if (ecranVictoire) {
         ecranVictoire.style.display = "flex";
     }
+    const ecranGameOver = document.getElementById("game-over-screen");
+    if (ecranGameOver) ecranGameOver.style.display = "none";
 
     jouer(sonVictoire);
 }
+
+function reinitialiserPartie() {
+    jeuLance = false;
+    partieTerminee = false;
+    victoireAffichee = false;
+    niveau = 1;
+    sequenceClavier = "";
+    paddlePosX = 300;
+    boulePosX = 340;
+    boulePosY = 350;
+    bouleVitesseX = vitesseInitiale;
+    bouleVitesseY = -vitesseInitiale;
+    vies = 3;
+    score = 0;
+    briquesDetruites = 0;
+    imgPaddle = imgPaddleInitial;
+    configureLignes();
+}
+
+function demarrerNouvellePartie() {
+    reinitialiserPartie();
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("victory-screen").style.display = "none";
+    document.getElementById("game-over-screen").style.display = "none";
+    canvas.style.display = "block";
+    jeuLance = true;
+    boucleDeJeu();
+}
+
+document.getElementById("victory-restart").addEventListener("click", demarrerNouvellePartie);
+document.getElementById("game-over-restart").addEventListener("click", demarrerNouvellePartie);
+document.querySelectorAll(".share-score-button").forEach((button) => {
+    button.addEventListener("click", function () {
+        const scorePartage = this.closest("#victory-screen")
+            ? calculerScoreFinal().total
+            : score;
+        partagerScore({ nomJeu: "Casse-brique", score: scorePartage, unite: "points", bouton: this });
+    });
+});
 
 // 3. ÉCOUTEUR DE TOUCHES (Lancement du jeu)
 document.addEventListener("keydown", function(event) {
@@ -386,10 +431,16 @@ document.addEventListener("keydown", function(event) {
             return;
         }
 
+        if (partieTerminee) {
+            demarrerNouvellePartie();
+            return;
+        }
+
         document.getElementById("start-screen").style.display = "none";
         const ecranVictoire = document.getElementById("victory-screen");
         if (ecranVictoire) ecranVictoire.style.display = "none";
         victoireAffichee = false;
+        partieTerminee = false;
         document.getElementById("game-board").style.display = "block";
         
         jeuLance = true;
@@ -500,15 +551,10 @@ function boucleDeJeu() {
     if (boulePosY + 20 >= canvas.height) {
         vies -= 1;
         if (vies <= 0) {
-            ctx.fillStyle = "rgba(0,0,0,0.7)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#ff4444";
-            ctx.font = "bold 32px 'Press Start 2P', monospace";
-            ctx.textAlign = "center";
-            ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "16px 'Press Start 2P', monospace";
-            ctx.fillText("Score : " + score, canvas.width / 2, canvas.height / 2 + 20);
+            partieTerminee = true;
+            document.getElementById("game-over-score").textContent = `Score final : ${score} · Niveau atteint : ${niveau}`;
+            document.getElementById("game-board").style.display = "none";
+            document.getElementById("game-over-screen").style.display = "flex";
             jouer(sonGameOver);
             jeuLance = false;
             return;

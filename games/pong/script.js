@@ -18,9 +18,11 @@ window.onload = function ()
     var vitesse_ball = [rand_int, rand_int_2];
 
     var essaie = 0;
+    var gameOver = false;
 
     var canvas = document.getElementById("canvas");
     var ctx = canvas.getContext("2d");
+    var shareScoreButton = document.getElementById("share-score-button");
 
     canvas.width = 800;
     canvas.height = 400;
@@ -30,10 +32,17 @@ window.onload = function ()
     
     var ballone = new Ball();
     refreshCanvas();
+    document.getElementById("restart-button").addEventListener("click", function () {
+        window.location.reload();
+    });
+    shareScoreButton.addEventListener("click", function () {
+        partagerScore({ nomJeu: "Pong", score: essaie, unite: "balles manquées", bouton: this });
+    });
     
     
     function refreshCanvas()
     {    
+        if (gameOver) return;
         
         ball_axe_x += vitesse_ball[0];
         ball_axe_y += vitesse_ball[1];
@@ -47,6 +56,7 @@ window.onload = function ()
         
         ballone.draw();
         ballone.limite();
+        if (gameOver) return;
         setTimeout(refreshCanvas, delay);
         
     }
@@ -110,8 +120,10 @@ window.onload = function ()
             else if(ball_axe_x < -30)
             {   
                 if(essaie >=5){
-                    document.body.style.overflow = "";
-                    die();
+                    gameOver = true;
+                    document.getElementById("final-result").textContent = `${essaie} balles manquées avant la fin.`;
+                    document.getElementById("game-over-screen").hidden = false;
+                    return;
                 }
                 essaie += 1;
                 ball_axe_x = 500;
@@ -128,6 +140,7 @@ window.onload = function ()
         
     document.onkeydown = function handleKeyDown(event)
     {
+        if (gameOver) return;
         var key = event.keyCode;
         
         if (key == 40 && raquette1_axe_y < 400)

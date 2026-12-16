@@ -11,6 +11,7 @@ body {
 }
 
 #jeu-container {
+    position: relative;
     border: 4px solid #ffd700;
     box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
     background-color: #13294b; /* Ton couleur_bleu_nuit */
@@ -18,4 +19,22 @@ body {
 
 canvas {
     display: block;
+}
+
+#share-score-button {
+    position: absolute;
+    left: 50%;
+    bottom: 105px;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    border: 2px solid #ffd700;
+    border-radius: 8px;
+    color: #13294b;
+    background: #ffd700;
+    font: 700 18px Arial, sans-serif;
+    cursor: pointer;
+}
+
+#share-score-button[hidden] {
+    display: none;
 }

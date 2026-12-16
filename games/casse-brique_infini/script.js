@@ -517,7 +517,7 @@ function resetBall() {
     updateBallSpeed();
 }
 
-function showGameOver() {
+function showGameOver(completed = false) {
     if (game.gameOverShown) return;
     game.gameOverShown = true;
     game.running = false;
@@ -525,6 +525,8 @@ function showGameOver() {
     
     const endScreen = document.getElementById("victory-screen");
     const scoreEl = document.getElementById("victory-score");
+    document.getElementById("end-screen-title").textContent = completed ? "ZONE NETTOYÉE !" : "PARTIE TERMINÉE";
+    document.getElementById("end-screen-message").textContent = completed ? "Toutes les briques ont disparu !" : "Tes trois vies sont épuisées.";
     const bonus = game.lives * 1000;
     
     if (scoreEl) {
@@ -663,17 +665,7 @@ function gameLoop() {
         game.lives--;
         
         if (game.lives <= 0) {
-            ctx.fillStyle = "rgba(0,0,0,0.7)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = "#ff4444";
-            ctx.font = "bold 32px 'Press Start 2P', monospace";
-            ctx.textAlign = "center";
-            ctx.fillText("GAME OVER", zone.x + zone.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "16px 'Press Start 2P', monospace";
-            ctx.fillText("Score : " + game.score, zone.x + zone.width / 2, canvas.height / 2 + 20);
-            playSound(sounds.gameOver);
-            game.running = false;
+            showGameOver();
             return;
         }
         
@@ -685,7 +677,7 @@ function gameLoop() {
     }
     
     if (allBricksDestroyed()) {
-        showGameOver();
+        showGameOver(true);
         return;
     }
     
@@ -715,33 +707,44 @@ function gameLoop() {
 }
 
 // EVENTS
+function startNewGame() {
+    game.running = true;
+    game.gameOverShown = false;
+    game.level = 1;
+    game.score = 0;
+    game.lives = 3;
+    game.bricksDestroyed = 0;
+    game.lastWallSoundTime = 0;
+    paddle.level = 0;
+    paddle.bounceStreak = 0;
+    updatePaddleLevel();
+    const zone = getGameZone();
+    const paddleWidth = getPaddleWidth();
+    paddle.x = zone.x + zone.width / 2 - paddleWidth / 2;
+    paletteAcceleration = 0;
+    extraBalls.length = 0;
+    particles.length = 0;
+    initBricks();
+    resetBall();
+    lastSpawnTime = performance.now();
+    updateBallSpeed();
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("victory-screen").style.display = "none";
+    document.getElementById("game-board").style.display = "block";
+    startBGM();
+    gameLoop();
+}
+
+document.getElementById("restart-game").addEventListener("click", startNewGame);
+document.getElementById("share-score-button").addEventListener("click", function () {
+    const total = game.score + game.lives * 1000;
+    partagerScore({ nomJeu: "Casse-brique infini", score: total, unite: "points", bouton: this });
+});
+
 document.addEventListener("keydown", (e) => {
     if ((e.key === "y" || e.key === "Y") && !game.running) {
         if (game.imagesLoaded < CONST.SPRITE_COUNT + 5) return;
-        
-        document.getElementById("start-screen").style.display = "none";
-        document.getElementById("victory-screen").style.display = "none";
-        document.getElementById("game-board").style.display = "block";
-        
-        game.running = true;
-        game.gameOverShown = false;
-        game.score = 0;
-        game.lives = 3;
-        game.bricksDestroyed = 0;
-        paddle.bounceStreak = 0;
-        paletteAcceleration = 0;
-        extraBalls.length = 0;
-        particles.length = 0;
-        
-        const zone = getGameZone();
-        const w = getPaddleWidth();
-        paddle.x = zone.x + zone.width / 2 - w / 2;
-        lastSpawnTime = performance.now();
-        
-        updatePaddleLevel();
-        updateBallSpeed();
-        startBGM();
-        gameLoop();
+        startNewGame();
     }
 });
 

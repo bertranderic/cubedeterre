@@ -2,6 +2,7 @@ const canvas = document.getElementById("game-board");
 const ctx = canvas.getContext('2d');
 const spanScore = document.getElementById("score");
 const spanHightScore = document.getElementById("hight_score");
+const shareScoreButton = document.getElementById("share-score-button");
 let direction = ""; 
 const gridSize = 20; 
 
@@ -21,6 +22,7 @@ const rows = 25;
 
 let score = 0
 const cookieName = "high_score";
+let gameOver = false;
 
 /**
  * Gère la création et la mise à jour du record dans les cookies
@@ -66,21 +68,28 @@ function updateHighScore(nouveauScore) {
 
 
 function refreshPage(){
-    window.location.reload();
+    snakeBody = [{ x: 100, y: 100 }];
+    direction = "";
+    score = 0;
+    gameOver = false;
+    spanScore.textContent = score;
+    apple = { x: 40, y: 40, width: gridSize, height: gridSize };
+    document.getElementById("game-over-screen").hidden = true;
+    clearInterval(gameInterval);
+    gameInterval = setInterval(gameLoop, 200);
 } 
 
 function drawGameOver() {
-    
+    if (gameOver) return;
+    gameOver = true;
     clearInterval(gameInterval);
-
-    
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    
     ctx.fillStyle = "red";
     ctx.font = "bold 48px Arial";
     ctx.textAlign = "center";
     ctx.fillText("GAME OVER", canvas.width / 2, canvas.height / 2);
+    document.getElementById("final-score").textContent = `Score : ${score} pomme${score === 1 ? "" : "s"}`;
+    document.getElementById("game-over-screen").hidden = false;
 }
 
 
@@ -102,7 +111,10 @@ function drawApple(){
 
 
 window.addEventListener('keydown', (event) => {
-   
+    if (gameOver) {
+        if (event.key === "Enter") refreshPage();
+        return;
+    }
     if (event.key === "ArrowRight" && direction !== "left")  direction = "right";
     if (event.key === "ArrowLeft"  && direction !== "right") direction = "left";
     if (event.key === "ArrowUp"    && direction !== "down")  direction = "up";   
@@ -110,6 +122,7 @@ window.addEventListener('keydown', (event) => {
 });
 
 function gameLoop() {
+    if (gameOver) return;
     
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -145,7 +158,7 @@ function gameLoop() {
         drawGameOver();
         return;
     } 
-    if (headX > 500){
+    if (headX >= canvas.width){
         drawGameOver();
         return;
     } 
@@ -153,7 +166,7 @@ function gameLoop() {
         drawGameOver();
         return;
     } 
-    if (headY > 500){
+    if (headY >= canvas.height){
         drawGameOver();
         return;
     } 
@@ -181,3 +194,7 @@ function getCookieValue(name) {
 spanScore.textContent = score;
 spanHightScore.textContent = getCookieValue(cookieName);
 let gameInterval = setInterval(gameLoop, 200);
+document.getElementById("restart-button").addEventListener("click", refreshPage);
+shareScoreButton.addEventListener("click", function () {
+    partagerScore({ nomJeu: "Snake", score, unite: "pommes", bouton: this });
+});

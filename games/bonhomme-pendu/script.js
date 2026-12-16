@@ -4,6 +4,9 @@ const rejouerBtn = document.getElementById('play-bouton');
 const popup = document.getElementById('popup-contenant');
 const notification = document.getElementById('notification-contenant');
 const messageFinal = document.getElementById('message-final');
+const motSecret = document.getElementById('mot-secret');
+const popupCarte = popup.querySelector('.popup');
+const shareScoreButton = document.getElementById('share-score-button');
 
 const figurePartie = document.querySelectorAll('.figure-partie');
 const mots =["chien", "chat", "souris", "lion", "tigre", "ours", "girafe", "hippopotame", "kangourou", "koala", "singe", "gorille", "chimpanze", "renard", "lapin", "cheval", "vache", "mouton", "chevre", "cochon", "taureau", "rat", "hamster", "furet", "oiseau", "canard", "poule", "pigeon", "corbeau", "hibou", "aigle", "poisson", "requin", "baleine", "dauphin", "tortue", "crocodile", "serpent", "grenouille", "escargot", "crevette", "crabe", "araignee", "fourmi", "papillon", "libellule", "abeille", "moustique", "coccinelle", "sauterelle", "mouche", "guepe", "escargot", "ecrevisse", "chenille", "gazelle", "perroquet", "leopard", "panthere", "ecureuil", "panda", "castor", "bison", "loutre", "herisson", "tortue", "meduse", "anemone de mer", "etoile de mer", "crabe", "homard", "langouste", "mouette", "goeland", "pie", "colombe", "mouette", "chauve-souris", "epervier", "salamandre", "phoque", "morse", "beluga", "emeu", "kookaburra", "wombat", "wallaby", "koala", "kiwi", "toucan", "heron", "ibis", "pelican", "poisson-clown", "guppy", "piranha", "morue", "thon"]
@@ -16,14 +19,35 @@ let motSelectionne = mots[Math.floor(Math.random() * mots.length)];
 const bonnesLettresArr = [''];
 const mauvaisesLettresArr = [''];
 mauvaisesLettresArr.splice(0);
+let partieTerminee = false;
+
+function terminerPartie(victoire) {
+    if (partieTerminee) return;
+    partieTerminee = true;
+    messageFinal.innerText = victoire ? 'Bravo, tu as trouvé le mot !' : 'La partie est terminée';
+    motSecret.textContent = victoire ? 'Bien joué !' : `Le mot à trouver était : ${motSelectionne}`;
+    popupCarte.classList.toggle('victoire', victoire);
+    popupCarte.classList.toggle('defaite', !victoire);
+    popup.style.display = 'flex';
+}
+
+shareScoreButton.addEventListener('click', function () {
+    partagerScore({
+        nomJeu: 'Bonhomme pendu',
+        score: messageFinal.textContent,
+        unite: '',
+        bouton: this
+    });
+});
+
 function afficherMot(){ 
     motEl.innerHTML = `   
         ${motSelectionne
             .split('')
             .map(
-                lettre =>` 
+                lettre =>`
                     <span class="lettre">
-                        ${bonnesLettresArr.includes(lettre) ? lettre : '' }
+                        ${!/^[a-z]$/i.test(lettre) || bonnesLettresArr.includes(lettre) ? lettre : '' }
                     </span>
                 ` 
             )
@@ -31,12 +55,11 @@ function afficherMot(){
         }          
     `; 
 
-
-    const motInterne = motEl.innerText.replace(/\n/g, '');
-
-    if(motInterne === motSelectionne){
-        messageFinal.innerText = 'Bravo ! tu as gagne';
-        popup.style.display = 'flex';
+    const motTrouve = motSelectionne.split('').every(
+        lettre => !/^[a-z]$/i.test(lettre) || bonnesLettresArr.includes(lettre)
+    );
+    if(motTrouve){
+        terminerPartie(true);
     }
 }
 
@@ -64,9 +87,8 @@ function updateMauvaisesLettresEl(){
 
     })
 
-    if (mauvaisesLettresArr.length === figurePartie.length){
-        messageFinal.innerText = ' Malheureusement, tu as perdu !';
-        popup.style.display = 'flex';
+    if (mauvaisesLettresArr.length >= figurePartie.length){
+        terminerPartie(false);
     }
 
 }
@@ -87,8 +109,9 @@ function afficherNotification() {
 
 
 window.addEventListener('keydown', e => {
-    if (e.keyCode >= 60 && e.keyCode <= 90) {
-        lettre = e.key;
+    if (partieTerminee) return;
+    if (/^[a-z]$/i.test(e.key)) {
+        const lettre = e.key.toLowerCase();
 
         if (motSelectionne.includes(lettre)) {
             if (!bonnesLettresArr.includes(lettre)) {
@@ -109,9 +132,12 @@ window.addEventListener('keydown', e => {
 });
 
 rejouerBtn.addEventListener('click', () => {
+    partieTerminee = false;
     bonnesLettresArr.splice(0);
     mauvaisesLettresArr.splice(0);
     motSelectionne = mots[Math.floor(Math.random() * mots.length)];
+    motSecret.textContent = '';
+    popupCarte.classList.remove('victoire', 'defaite');
     afficherMot();
     updateMauvaisesLettresEl();
     popup.style.display = 'none';

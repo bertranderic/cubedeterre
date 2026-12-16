@@ -33,8 +33,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <main class="arena">
         <canvas id="canvas" width="1200" height="375">Le canvas n'est pas supporte sur ce navigateur.</canvas>
+        <section id="race-result" class="race-result" aria-live="polite" hidden>
+            <p class="result-kicker">Course terminée</p>
+            <h2 id="race-winner"></h2>
+            <button id="share-score-button" class="share-score-button" type="button">Défier un ami</button>
+            <button id="restart-race" type="button">Nouvelle course</button>
+        </section>
     </main>
 
+    <script src="../../share-score.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

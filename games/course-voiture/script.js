@@ -1,5 +1,6 @@
 // Récupération du canvas et de son contexte 2D
 let canvas = document.getElementById("plateau-jeu");
+const shareScoreButton = document.getElementById("share-score-button");
 let ctx = canvas.getContext("2d");
 
 // Chargement des images
@@ -51,7 +52,16 @@ function gameOver() {
     ctx.fillStyle = "black";
     ctx.textAlign = "center";
     ctx.fillText("Partie Terminée", canvas.width / 2, canvas.height / 2);
+    document.getElementById("final-score").textContent = `Score final : ${points} points`;
+    document.getElementById("game-over-screen").hidden = false;
 }
+
+document.getElementById("restart-button").addEventListener("click", function () {
+    window.location.reload();
+});
+shareScoreButton.addEventListener("click", function () {
+    partagerScore({ nomJeu: "Course voiture", score: points, unite: "points", bouton: this });
+});
 
 // Fonction pour gérer le déplacement aléatoire des obstacles
 function hasardObstacle() {

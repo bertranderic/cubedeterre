@@ -192,6 +192,20 @@ p {
     font-size: clamp(1.3rem, 3vw, 1.95rem);
 }
 
+.popup #mot-secret {
+    margin: 14px 0 0;
+    color: var(--text-soft);
+    font-size: 1.05rem;
+}
+
+.popup.victoire {
+    border-color: var(--ok);
+}
+
+.popup.defaite {
+    border-color: var(--accent);
+}
+
 .popup button {
     cursor: pointer;
     margin-top: 20px;
@@ -220,6 +234,10 @@ p {
 .popup button:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 2px;
+}
+
+.popup .share-score-button {
+    margin: 12px 8px 0;
 }
 
 .notification-contenant {

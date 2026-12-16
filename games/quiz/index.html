@@ -66,12 +66,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <label class="answer-row"><input type="radio" name="cinquieme-formulaire" value="Henri Matisse">Henri Matisse</label>
       </form>
 
-      <button type="button" onclick="valider()">Valider le quiz</button>
+      <button id="submit-quiz" type="button" onclick="valider()">Valider le quiz</button>
       <div class="directive">Clique sur <strong>Valider le quiz</strong> pour afficher ton résultat.</div>
     </main>
+    <section id="quiz-result" class="quiz-result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <div class="quiz-result-card">
+        <p class="result-kicker">Résultat du quiz</p>
+        <h2 id="result-title">Quiz terminé !</h2>
+        <p id="result-score"></p>
+        <button id="share-score-button" class="share-score-button" type="button">Défier un ami</button>
+        <button id="play-again" type="button">Rejouer</button>
+      </div>
+    </section>
     <footer>
       <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
     </footer>
+    <script src="../../share-score.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

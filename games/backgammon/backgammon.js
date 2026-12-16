@@ -13,6 +13,9 @@ const initialBoard = [
     let selectedFrom = null;
     let possibleDestinations = [];
     let tour = 'joueur';
+    let resultatPartie = '';
+    let gameGeneration = 0;
+    let aiStepTimeout = null;
 
     const boardEl = document.getElementById('board');
     const barWhiteEl = document.getElementById('barWhite');
@@ -31,6 +34,11 @@ const initialBoard = [
     const cancelSelectionBtn = document.getElementById('cancelSelection');
     const endIfBlockedBtn = document.getElementById('endIfBlocked');
     const dicePoolEl = document.getElementById('dicePool');
+    const matchEndScreen = document.getElementById('match-end-screen');
+    const matchEndTitle = document.getElementById('match-end-title');
+    const matchEndResult = document.getElementById('match-end-result');
+    const playAgainBtn = document.getElementById('play-again-btn');
+    const shareScoreBtn = document.getElementById('share-score-button');
 
     function nombreHasard(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
@@ -42,7 +50,13 @@ const initialBoard = [
     }
 
     function resetGame() {
+      gameGeneration++;
+      if (aiStepTimeout !== null) {
+        clearTimeout(aiStepTimeout);
+        aiStepTimeout = null;
+      }
       etat = 'presentation';
+      resultatPartie = '';
       plateau = [...initialBoard];
       barreBlanc = 0; barreNoir = 0; sortisBlanc = 0; sortisNoir = 0;
       desDisponibles = []; deChoisiIndex = null; selectedFrom = null; possibleDestinations = [];
@@ -51,6 +65,7 @@ const initialBoard = [
       log('Cliquez sur <strong>Commencer</strong>.');
       buildBoard();
       updateUI();
+      matchEndScreen.hidden = true;
     }
 
     function createPoint(index) {
@@ -143,6 +158,13 @@ const initialBoard = [
       rollBtn.disabled = !(etat === 'jouer' && desDisponibles.length === 0 && tour === 'joueur');
       cancelSelectionBtn.disabled = !(tour === 'joueur' && deChoisiIndex !== null);
       endIfBlockedBtn.disabled = !(etat === 'jouer' && tour === 'joueur' && desDisponibles.length > 0);
+      if (etat === 'termine') {
+        matchEndTitle.textContent = resultatPartie;
+        matchEndResult.textContent = `Sorties : Blancs ${sortisBlanc}/15 · Noirs ${sortisNoir}/15`;
+        matchEndScreen.hidden = false;
+      } else {
+        matchEndScreen.hidden = true;
+      }
     }
 
     function startGame() {
@@ -258,14 +280,25 @@ const initialBoard = [
     }
 
     function checkWin() {
-      if (sortisBlanc === 15) { etat = 'termine'; log('🎉 Victoire ! Vous gagnez !', 'Jeu'); updateUI(); return true; }
-      if (sortisNoir === 15) { etat = 'termine'; log('😢 Défaite ! L\'IA gagne.', 'Jeu'); updateUI(); return true; }
+      if (sortisBlanc === 15) { etat = 'termine'; resultatPartie = 'Victoire ! Vous gagnez.'; log('🎉 Victoire ! Vous gagnez !', 'Jeu'); updateUI(); return true; }
+      if (sortisNoir === 15) { etat = 'termine'; resultatPartie = 'Défaite : l’IA gagne.'; log('😢 Défaite ! L\'IA gagne.', 'Jeu'); updateUI(); return true; }
       return false;
     }
 
     function passTurnToIA() {
+      if (etat !== 'jouer') return;
       tour = 'ia'; cancelSelection(); updateUI();
-      setTimeout(runAITurn, 800);
+      const generation = gameGeneration;
+      programmerEtapeIA(() => runAITurn(generation), 800, generation);
+    }
+
+    function programmerEtapeIA(callback, delai, generation) {
+      if (aiStepTimeout !== null) clearTimeout(aiStepTimeout);
+      aiStepTimeout = setTimeout(() => {
+        aiStepTimeout = null;
+        if (generation !== gameGeneration) return;
+        callback();
+      }, delai);
     }
 
     function autoPassIfBlocked() {
@@ -295,20 +328,23 @@ const initialBoard = [
 
       if (!moveOk) {
         log("Aucun coup légal possible. Votre tour passe automatiquement.", "Jeu");
-        desDisponibles = []; setTimeout(passTurnToIA, 1500);
+        desDisponibles = [];
+        const generation = gameGeneration;
+        programmerEtapeIA(passTurnToIA, 1500, generation);
       }
     }
 
     endIfBlockedBtn.addEventListener('click', () => { desDisponibles = []; passTurnToIA(); });
 
-    function runAITurn() {
-      if (etat !== 'jouer' || tour !== 'ia') return;
+    function runAITurn(generation = gameGeneration) {
+      if (generation !== gameGeneration || etat !== 'jouer' || tour !== 'ia') return;
       const d1 = nombreHasard(1, 6), d2 = nombreHasard(1, 6);
       desDisponibles = (d1 === d2) ? [d1, d1, d1, d1] : [d1, d2];
       log(`L'IA lance les dés et obtient : ${desDisponibles.join(', ')}.`, 'IA');
       updateUI();
 
       function step() {
+        if (generation !== gameGeneration || etat !== 'jouer' || tour !== 'ia') return;
         if (desDisponibles.length === 0 || etat === 'termine') { tour = 'joueur'; updateUI(); return; }
         const val = desDisponibles[0];
         let moved = false;
@@ -350,15 +386,26 @@ const initialBoard = [
         if (!moved) log(`L'IA ne peut jouer le dé [${val}].`, 'IA');
         if (checkWin()) return;
         updateUI();
-        setTimeout(step, 800);
+        programmerEtapeIA(step, 800, generation);
       }
-      setTimeout(step, 800);
+      programmerEtapeIA(step, 800, generation);
     }
 
     startBtn.addEventListener('click', startGame);
     rollBtn.addEventListener('click', rollDice);
     restartBtn.addEventListener('click', resetGame);
     cancelSelectionBtn.addEventListener('click', cancelSelection);
+    if (shareScoreBtn) {
+      shareScoreBtn.addEventListener('click', function () {
+        partagerScore({
+          nomJeu: 'Backgammon',
+          score: `${resultatPartie} · Blancs ${sortisBlanc}/15, Noirs ${sortisNoir}/15`,
+          unite: '',
+          bouton: this
+        });
+      });
+    }
+    playAgainBtn.addEventListener('click', () => { resetGame(); startGame(); });
 
     buildBoard();
     resetGame();

@@ -33,6 +33,7 @@ let tortue_a_accelerer = null;
 
 // Variable pour indiquer si la course a commencé
 let courseCommencee = false;
+let courseTerminee = false;
 
 // Fonction pour afficher le texte des instructions
 function afficherInstructions() {
@@ -64,6 +65,8 @@ Promise.all([image_fond, tortue_1_img, tortue_2_img, tortue_3_img]).then(() => {
 function mainLoop() {
     if (!courseCommencee) return;
 
+    const positionsAvant = [v1, v2, v3];
+
     // Effacer l'écran
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
@@ -86,7 +89,15 @@ function mainLoop() {
     }
 
     // Si une tortue atteint la fin de l'écran
-    if (v1 >= WIDTH || v2 >= WIDTH || v3 >= WIDTH) {
+    const positions = [v1, v2, v3];
+    const arrivees = positions
+        .map((position, index) => ({
+            index,
+            fraction: (WIDTH - positionsAvant[index]) / (position - positionsAvant[index]),
+        }))
+        .filter((arrivee) => positions[arrivee.index] >= WIDTH);
+
+    if (arrivees.length > 0) {
         courseCommencee = false;
         
         ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
@@ -95,13 +106,17 @@ function mainLoop() {
         ctx.font = "bold 30px sans-serif";
         ctx.textAlign = "center";
 
-        if (v1 >= WIDTH) {
-            ctx.fillText("La tortue 1 a gagné ! 🏆", WIDTH / 2, HEIGHT / 2);
-        } else if (v2 >= WIDTH) {
-            ctx.fillText("La tortue 2 a gagné ! 🏆", WIDTH / 2, HEIGHT / 2);
-        } else if (v3 >= WIDTH) {
-            ctx.fillText("La tortue 3 a gagné ! 🏆", WIDTH / 2, HEIGHT / 2);
-        }
+        arrivees.sort((a, b) => a.fraction - b.fraction);
+        const fractionGagnante = arrivees[0].fraction;
+        const gagnants = arrivees.filter(
+            (arrivee) => Math.abs(arrivee.fraction - fractionGagnante) < 1e-6
+        );
+        const nomsGagnants = gagnants.map(({ index }) => `tortue ${index + 1}`);
+        const message = gagnants.length > 1
+            ? `Égalité : ${nomsGagnants.join(" et ")} !`
+            : `La ${nomsGagnants[0]} remporte la course !`;
+        ctx.fillText(message, WIDTH / 2, HEIGHT / 2);
+        afficherGagnant(message);
         return;
     }
 
@@ -109,9 +124,23 @@ function mainLoop() {
     requestAnimationFrame(mainLoop);
 }
 
+function afficherGagnant(message) {
+    courseTerminee = true;
+    document.getElementById("race-winner").textContent = message;
+    document.getElementById("race-result").hidden = false;
+}
+
+document.getElementById("share-score-button").addEventListener("click", function () {
+    partagerScore({ nomJeu: "Course de tortues", score: document.getElementById("race-winner").textContent, unite: "", bouton: this });
+});
+
+document.getElementById("restart-race").addEventListener("click", function () {
+    window.location.reload();
+});
+
 // Gestion des événements
 document.addEventListener('keydown', function(event) {
-    if ((event.key === 'p' || event.key === 'P') && !courseCommencee) {
+    if ((event.key === 'p' || event.key === 'P') && !courseCommencee && !courseTerminee) {
         courseCommencee = true;
         mainLoop();
     }

@@ -102,11 +102,76 @@ h1 {
 }
 
 .canvas-shell {
+    position: relative;
     border-radius: 14px;
     border: 2px solid rgba(0, 213, 255, 0.42);
     padding: 8px;
     background: var(--surface);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.game-over-screen {
+    position: absolute;
+    inset: 8px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid rgba(0, 213, 255, 0.62);
+    border-radius: 12px;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(150deg, rgba(7, 14, 34, 0.96), rgba(20, 35, 67, 0.94));
+    box-shadow: 0 0 28px rgba(0, 213, 255, 0.2);
+}
+
+.game-over-screen[hidden] {
+    display: none;
+}
+
+.game-over-screen h2 {
+    margin: 0;
+    color: #ff9f1c;
+    font-family: "Orbitron", sans-serif;
+}
+
+.game-over-screen p {
+    margin: 0;
+    color: var(--text-soft);
+}
+
+.end-kicker {
+    color: #cff9ff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+#restart-button {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 18px;
+    color: #071b20;
+    font: 700 1rem "Rajdhani", sans-serif;
+    background: linear-gradient(140deg, #7dffe7, #24f5d3);
+    cursor: pointer;
+}
+
+#restart-button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.share-score-button {
+    border: 1px solid rgba(125, 244, 255, 0.55);
+    border-radius: 10px;
+    padding: 10px 18px;
+    color: #071b20;
+    font: 700 1rem "Rajdhani", sans-serif;
+    background: linear-gradient(140deg, #7dffe7, #24f5d3);
+    cursor: pointer;
 }
 
 #plateau-jeu {

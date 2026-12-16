@@ -63,9 +63,23 @@ body, html {
     background: radial-gradient(circle, rgba(35, 20, 52, 0.55) 0%, rgba(8, 8, 12, 0.85) 100%);
 }
 
+#game-over-screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 24px;
+    text-align: center;
+    background: radial-gradient(circle, rgba(52, 16, 33, 0.72) 0%, rgba(8, 8, 12, 0.94) 100%);
+}
+
 /* Titre principal avec dégradé Néon */
 #start-screen h1,
-#victory-screen h1 {
+#victory-screen h1,
+#game-over-screen h1 {
     font-size: 2.5rem;
     text-align: center;
     letter-spacing: 2px;
@@ -79,7 +93,8 @@ body, html {
 
 /* Sous-titre */
 #start-screen h4,
-#victory-screen h4 {
+#victory-screen h4,
+#game-over-screen h4 {
     font-size: 0.9rem;
     color: #ffffff;
     text-align: center;
@@ -90,6 +105,45 @@ body, html {
 #victory-score {
     color: #00ffaa;
     text-shadow: 0 0 8px rgba(0, 255, 170, 0.75);
+}
+
+#game-over-score {
+    color: #ff9a9a;
+    text-shadow: 0 0 8px rgba(255, 70, 70, 0.75);
+}
+
+#victory-restart,
+#game-over-restart {
+    padding: 12px 20px;
+    border: 1px solid rgba(0, 255, 170, 0.55);
+    border-radius: 8px;
+    color: #06120d;
+    font: 700 0.85rem 'Press Start 2P', monospace;
+    background: linear-gradient(180deg, #9affdf, #00ffaa);
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(0, 255, 170, 0.28);
+}
+
+#game-over-restart {
+    border-color: rgba(255, 110, 110, 0.65);
+    background: linear-gradient(180deg, #ffc1c1, #ff7777);
+    box-shadow: 0 0 18px rgba(255, 80, 80, 0.28);
+}
+
+#victory-restart:focus-visible,
+#game-over-restart:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.share-score-button {
+    padding: 12px 20px;
+    border: 1px solid rgba(0, 255, 170, 0.55);
+    border-radius: 8px;
+    color: #06120d;
+    font: 700 0.85rem 'Press Start 2P', monospace;
+    background: linear-gradient(180deg, #9affdf, #00ffaa);
+    cursor: pointer;
 }
 
 /* Animation clignotante pour le texte "Appuyez sur Y" */

@@ -36,6 +36,7 @@ body {
 }
 
 #game-wrapper {
+  position: relative;
   width: 800px;
   height: 600px;
   box-shadow: 0 0 30px rgba(255,255,255,0.12);
@@ -45,4 +46,22 @@ body {
 canvas {
   display: block;
   background: #000;
+}
+
+#share-score-button {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  color: var(--black);
+  background: var(--green);
+  font: 700 18px "KanitCustom", Arial, sans-serif;
+  cursor: pointer;
+}
+
+#share-score-button[hidden] {
+  display: none;
 }

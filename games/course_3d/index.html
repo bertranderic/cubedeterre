@@ -45,6 +45,9 @@
             font-size: 1rem;
             cursor: pointer;
         }
+        #game-over p {
+            margin: 0;
+        }
     </style>
     <script type="importmap">
         {
@@ -73,9 +76,12 @@
 <div id="game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-title" hidden>
     <h1 id="game-over-title">Game Over</h1>
     <p>Collision ! Ta course est terminée.</p>
+    <p id="final-score"></p>
+    <button id="share-score-button" type="button">Défier un ami</button>
     <button id="restart-game" type="button">Recommencer</button>
 </div>
 
+<script src="../../share-score.js"></script>
 <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -252,6 +258,9 @@
     document.getElementById('restart-game').addEventListener('click', () => {
         window.location.reload();
     });
+    document.getElementById('share-score-button').addEventListener('click', function () {
+        partagerScore({ nomJeu: 'Course 3D', score: points, unite: 'points', bouton: this });
+    });
 
     // Met à jour à la fois le score affiché et le meilleur score enregistré dans un cookie.
     function ajouterPoint() {
@@ -354,6 +363,7 @@
 
             if (progression === 1) {
                 etatJeu = 'termine';
+                document.getElementById('final-score').textContent = `Score final : ${points} points`;
                 ecranGameOver.hidden = false;
             }
             renderer.render(scene, camera);

@@ -29,14 +29,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <!-- Écran de victoire -->
         <div id="victory-screen" style="display: none;">
-            <h1>VICTOIRE</h1>
+            <h1 id="end-screen-title">PARTIE TERMINÉE</h1>
             <h4 id="victory-score">Score final : 0</h4>
-            <h4 class="blink">Tu as termine tous les niveaux !</h4>
+            <h4 id="end-screen-message" class="blink">Tes trois vies sont épuisées.</h4>
+            <button id="share-score-button" class="share-score-button" type="button">Défier un ami</button>
+            <button id="restart-game" type="button">Rejouer</button>
         </div>
         
         <!-- Canevas de jeu -->
         <canvas id="game-board" width="700" height="400"></canvas>
     </div>
+    <script src="../../share-score.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

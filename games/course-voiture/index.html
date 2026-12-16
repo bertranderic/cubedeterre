@@ -35,6 +35,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <section class="race-layout">
             <div class="canvas-shell">
                 <canvas id="plateau-jeu" width="400" height="600"></canvas>
+                <section id="game-over-screen" class="game-over-screen" aria-live="polite" hidden>
+                    <p class="end-kicker">Course terminée</p>
+                    <h2>Collision !</h2>
+                    <p id="final-score"></p>
+                    <button id="share-score-button" class="share-score-button" type="button">Défier un ami</button>
+                    <button id="restart-button" type="button">Rejouer</button>
+                </section>
             </div>
 
             <aside class="instructions" aria-label="Instructions de jeu">
@@ -48,6 +55,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </section>
     </main>
     <footer><p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p></footer>
+    <script src="../../share-score.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

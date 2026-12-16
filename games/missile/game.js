@@ -1,5 +1,6 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const shareScoreButton = document.getElementById("share-score-button");
 
 const WIDTH = 800;
 const HEIGHT = 600;
@@ -578,19 +579,27 @@ function gameLoop(timestamp) {
   lastTime = timestamp;
 
   if (gameState === GameState.START) {
+    shareScoreButton.hidden = true;
     pollGamepad();
     drawStartScreen();
   } else if (gameState === GameState.PLAYING) {
+    shareScoreButton.hidden = true;
     update(deltaTime, timestamp);
     drawPlaying();
   } else if (gameState === GameState.GAME_OVER) {
+    shareScoreButton.hidden = false;
     drawGameOver();
   } else if (gameState === GameState.WIN) {
+    shareScoreButton.hidden = false;
     drawWin();
   }
 
   requestAnimationFrame(gameLoop);
 }
+
+shareScoreButton.addEventListener("click", function () {
+  partagerScore({ nomJeu: "Attack d'Aliens", score, unite: "points", bouton: this });
+});
 
 // =========================
 // Boot

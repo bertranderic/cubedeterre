@@ -110,6 +110,9 @@ const dom = {
 		document.getElementById("die4"),
 	],
 	p1Head: document.getElementById("p1Head"),
+	endGamePanel: document.getElementById("endGamePanel"),
+	finalScore: document.getElementById("finalScore"),
+	playAgainBtn: document.getElementById("playAgainBtn"),
 };
 
 init();
@@ -119,6 +122,10 @@ function init() {
 
 	dom.rollBtn.addEventListener("click", rollDice);
 	dom.newGameBtn.addEventListener("click", resetGame);
+	dom.playAgainBtn.addEventListener("click", resetGame);
+	document.getElementById("share-score-button").addEventListener("click", function () {
+		partagerScore({ nomJeu: "Yum 5 dés", score: getTotal(state.player), unite: "points", bouton: this });
+	});
 	dom.dieEls.forEach((dieEl, i) => {
 		if (dieEl) {
 			dieEl.addEventListener("click", () => toggleLock(i));
@@ -195,8 +202,11 @@ function renderTurnInfo() {
 		const finalScore = getTotal(state.player);
 		dom.turnInfo.textContent = `Partie terminee !`;
 		dom.hint.textContent = `Score final : ${finalScore} points. Appuie sur Nouvelle partie pour rejouer.`;
+		dom.finalScore.textContent = `${finalScore} points${getUpperSubtotal(state.player) >= BONUS_THRESHOLD ? ` · bonus de ${BONUS_POINTS} points inclus` : ""}`;
+		dom.endGamePanel.hidden = false;
 		return;
 	}
+	dom.endGamePanel.hidden = true;
 
 	dom.turnInfo.textContent = `${state.player.name} - Lancer ${Math.min(state.rollCount + 1, 3)}/3`;
 
