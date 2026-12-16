@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-57S6MFZ5"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+
+    <meta charset="UTF-8">
+    <title>Course 3D - Route Infinie</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #38bdf8; }
+        canvas { display: block; }
+        #score {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            padding: 8px 12px;
+            border-collapse: collapse;
+            border-radius: 6px;
+            background: rgb(0 0 0 / 65%);
+            color: white;
+            font: 1rem Arial, sans-serif;
+            z-index: 1;
+        }
+        #score th, #score td { padding: 6px 8px; }
+        #score th { text-align: left; }
+        #score td { font-weight: bold; text-align: right; }
+        #game-over {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-content: center;
+            gap: 16px;
+            background: rgb(0 0 0 / 75%);
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            z-index: 1;
+        }
+        #game-over[hidden] { display: none; }
+        #game-over h1 { margin: 0; font-size: 3rem; }
+        #game-over button {
+            justify-self: center;
+            padding: 12px 24px;
+            border: 0;
+            border-radius: 6px;
+            background: #f97316;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+<table id="score" aria-label="Tableau des scores">
+    <tbody>
+        <tr><th scope="row">Points</th><td id="score-value">0</td></tr>
+        <tr><th scope="row">Meilleur score</th><td id="best-score-value">0</td></tr>
+    </tbody>
+</table>
+<div id="game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-title" hidden>
+    <h1 id="game-over-title">Game Over</h1>
+    <p>Collision ! Ta course est terminée.</p>
+    <button id="restart-game" type="button">Recommencer</button>
+</div>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // 1. Scène, brouillard d'horizon et caméra
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x38bdf8);
+    scene.fog = new THREE.Fog(0x38bdf8, 30, 90); // Cache l'apparition des tronçons au loin
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, 3.5, 6); // Caméra derrière la voiture
+    camera.lookAt(0, 1, -10);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    document.body.appendChild(renderer.domElement);
+
+    // 2. Lumières
+    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+    const soleil = new THREE.DirectionalLight(0xffffff, 2.2);
+    soleil.position.set(10, 20, 10);
+    scene.add(soleil);
+
+    const loader = new GLTFLoader();
+
+    // =========================================================================
+    // 3. ASSEMBLAGE AUTOMATIQUE DES TRONÇONS DE ROUTE BOUT À BOUT
+    // =========================================================================
+    const troncons = [];
+    const NB_TRONCONS = 25;     // Nombre de morceaux collés à la chaîne
+    let longueurTroncon = 0;    // Sera calculée automatiquement au chargement
+
+    loader.load('images_3d/routes/route_droite.glb', (gltf) => {
+        const modele = gltf.scene;
+
+        modele.scale.set(20, 20, 20);
+        modele.rotation.y = Math.PI / 2; // <-- Pivote le modèle de 90° !
+
+        // On mesure ensuite la longueur pour coller les morceaux bout à bout
+        const boite = new THREE.Box3().setFromObject(modele);
+        const taille = new THREE.Vector3();
+        boite.getSize(taille);
+        // Au lieu de taille.z - 0.02, on AJOUTE un petit espace visible :
+        const ESPACE_RACCORD = 0.1; // Ajuste entre 0.05 (trait fin) et 0.4 (gros écart)
+        longueurTroncon = taille.z + ESPACE_RACCORD;
+
+        for (let i = 0; i < NB_TRONCONS; i++) {
+            const morceau = modele.clone();
+            morceau.position.z = -i * longueurTroncon;
+            scene.add(morceau);
+            troncons.push(morceau);
+        }
+    });
+
+    // =========================================================================
+    // 4. CHARGEMENT DE TA VOITURE
+    // =========================================================================
+    // 1. Définis l'angle de départ de ta voiture en haut (teste Math.PI pour 180°, ou -Math.PI / 2)
+    const ANGLE_BASE = Math.PI; // Math.PI = 180 degrés
+
+    let voiture = null;
+    loader.load('images_3d/voitures/auto.glb', (gltf) => {
+        voiture = gltf.scene;
+        
+        voiture.position.set(0, 0.05, 0);
+        scene.add(voiture);
+        voiture.scale.set(2,2,2)
+        voiture.rotation.y = ANGLE_BASE;
+    });
+
+    // 5. Contrôles clavier (Flèches Gauche / Droite ou A / D)
+    const touches = { gauche: false, droite: false };
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') touches.gauche = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') touches.droite = true;
+    });
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') touches.gauche = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') touches.droite = false;
+    });
+
+
+
+    // =========================================================================
+    // 5. CHARGEMENT DE LA VOITURE OBSTACLE (QUI ROULE DANS TON SENS)
+    // =========================================================================
+    const VOIES = [-3, 0, 3];
+
+    function choisirVoieLibre(voitureAutre) {
+        const voiesLibres = VOIES.filter((voie) => !voitureAutre || voie !== voitureAutre.position.x);
+        return voiesLibres[Math.floor(Math.random() * voiesLibres.length)];
+    }
+
+    let voiture_obstacle = null;
+    let voiture_obstacle2 = null;
+    const rangeeCones = new THREE.Group();
+    rangeeCones.visible = false;
+    scene.add(rangeeCones);
+    const cones = [];
+    let conesPrets = false;
+    let rangeeConesActive = false;
+    let depassementsDepuisCones = 0;
+    let intervalleCones = 3 + Math.floor(Math.random() * 4);
+
+    loader.load('images_3d/objets/cone.glb', (gltf) => {
+        for (let i = 0; i < 3; i++) {
+            const cone = gltf.scene.clone(true);
+            cone.scale.set(2, 2, 2);
+            cone.position.set(0, 0.05, (i - 1) * 2.5);
+            rangeeCones.add(cone);
+            cones.push(cone);
+        }
+        conesPrets = true;
+    });
+
+    loader.load('images_3d/voitures/auto2.glb', (gltf) => {
+        voiture_obstacle = gltf.scene;
+        voiture_obstacle.scale.set(2, 2, 2);
+        voiture_obstacle.rotation.y = ANGLE_BASE; // Même sens que toi !
+        voiture_obstacle.position.set(voiture_obstacle2 ? choisirVoieLibre(voiture_obstacle2) : -3, 0.05, -70);
+        scene.add(voiture_obstacle);
+    });
+
+
+    // =========================================================================
+    // 5. CHARGEMENT DE LA VOITURE OBSTACLE 2 (QUI ROULE DANS TON SENS)
+    // =========================================================================
+    loader.load('images_3d/voitures/auto3.glb', (gltf) => {
+        voiture_obstacle2 = gltf.scene;
+        voiture_obstacle2.scale.set(2, 2, 2);
+        voiture_obstacle2.rotation.y = ANGLE_BASE; // Même sens que toi !
+        voiture_obstacle2.position.set(voiture_obstacle ? choisirVoieLibre(voiture_obstacle) : 3, 0.05, -100);
+        scene.add(voiture_obstacle2);
+    });
+
+    // =========================================================================
+    // 6. BOUCLE D'ANIMATION : ROUTE + VOITURE JOUEUR + OBSTACLE LENT
+    // =========================================================================
+    let vitesseRoute = 0.6;
+    const VITESSE_MAX = 1.8;
+    const ACCELERATION_ROUTE = 0.015;
+    const VITESSE_OBSTACLE = 0.35;
+    const VITESSE_OBSTACLE2 = 0.1;   // Sa vitesse propre (plus petite que 0.6 = tu la rattrapes !)
+    const VITESSE_VIRAGE = 0.14;
+    const BORD_ROUTE = 5;
+    const DUREE_SORTIE_ROUTE = 900;
+    let points = 0;
+    const valeurScore = document.getElementById('score-value');
+    const valeurMeilleurScore = document.getElementById('best-score-value');
+    const cookieMeilleurScore = document.cookie.split('; ').find((cookie) => cookie.startsWith('meilleurScore='));
+    const scoreEnregistre = cookieMeilleurScore ? Number.parseInt(cookieMeilleurScore.split('=')[1], 10) : 0;
+    let meilleurScore = Number.isFinite(scoreEnregistre) && scoreEnregistre >= 0 ? scoreEnregistre : 0;
+    const ecranGameOver = document.getElementById('game-over');
+    let etatJeu = 'en-cours';
+    let debutCollision = 0;
+    let positionCollision = null;
+    let directionSortie = 1;
+    let derniereImage = performance.now();
+    const conesEnDispersion = [];
+    valeurMeilleurScore.textContent = String(meilleurScore);
+
+    document.getElementById('restart-game').addEventListener('click', () => {
+        window.location.reload();
+    });
+
+    function ajouterPoint() {
+        points += 1;
+        valeurScore.textContent = String(points);
+        if (points > meilleurScore) {
+            meilleurScore = points;
+            valeurMeilleurScore.textContent = String(meilleurScore);
+            document.cookie = `meilleurScore=${meilleurScore}; max-age=31536000; path=/; samesite=lax`;
+        }
+    }
+
+    function commencerSortieRoute() {
+        etatJeu = 'sortie-route';
+        debutCollision = performance.now();
+        positionCollision = voiture.position.clone();
+        directionSortie = voiture.position.x >= 0 ? 1 : -1;
+    }
+
+    function disperserCones() {
+        for (const cone of cones) {
+            const position = cone.getWorldPosition(new THREE.Vector3());
+            const quaternion = cone.getWorldQuaternion(new THREE.Quaternion());
+            const echelle = cone.getWorldScale(new THREE.Vector3());
+            const coneDisperse = cone.clone(true);
+            coneDisperse.position.copy(position);
+            coneDisperse.quaternion.copy(quaternion);
+            coneDisperse.scale.copy(echelle);
+            scene.add(coneDisperse);
+
+            const direction = Math.sign(position.x - voiture.position.x) || (Math.random() < 0.5 ? -1 : 1);
+            conesEnDispersion.push({
+                objet: coneDisperse,
+                vitesseX: direction * (1 + Math.random() * 1.5),
+                vitesseY: 2 + Math.random() * 1.5,
+                vitesseZ: (Math.random() - 0.5) * 2,
+                rotationX: (Math.random() - 0.5) * 8,
+                rotationZ: (Math.random() - 0.5) * 8,
+                age: 0
+            });
+        }
+
+        rangeeConesActive = false;
+        rangeeCones.visible = false;
+        voiture_obstacle2.position.z = -100;
+        voiture_obstacle2.position.x = choisirVoieLibre(voiture_obstacle);
+        voiture_obstacle2.visible = true;
+    }
+
+    function animerConesDisperses(deltaTemps) {
+        for (let i = conesEnDispersion.length - 1; i >= 0; i--) {
+            const cone = conesEnDispersion[i];
+            cone.age += deltaTemps;
+            cone.vitesseY -= 9.8 * deltaTemps;
+            cone.objet.position.x += cone.vitesseX * deltaTemps;
+            cone.objet.position.y += cone.vitesseY * deltaTemps;
+            cone.objet.position.z += cone.vitesseZ * deltaTemps;
+            cone.objet.rotation.x += cone.rotationX * deltaTemps;
+            cone.objet.rotation.z += cone.rotationZ * deltaTemps;
+
+            if (cone.objet.position.y < 0.05) {
+                cone.objet.position.y = 0.05;
+                cone.vitesseY = 0;
+            }
+            if (cone.age > 2) {
+                scene.remove(cone.objet);
+                conesEnDispersion.splice(i, 1);
+            }
+        }
+    }
+
+    function detecterCollision(voitureJoueur, obstacle) {
+        voitureJoueur.updateWorldMatrix(true, true);
+        obstacle.updateWorldMatrix(true, true);
+        const boiteJoueur = new THREE.Box3().setFromObject(voitureJoueur);
+        const boiteObstacle = new THREE.Box3().setFromObject(obstacle);
+        return boiteJoueur.intersectsBox(boiteObstacle);
+    }
+
+    function animer() {
+        requestAnimationFrame(animer);
+        const maintenant = performance.now();
+        const deltaTemps = Math.min((maintenant - derniereImage) / 1000, 0.05);
+        const facteurTemps = deltaTemps * 60;
+        derniereImage = maintenant;
+        animerConesDisperses(deltaTemps);
+
+        if (etatJeu === 'sortie-route') {
+            const progression = Math.min((performance.now() - debutCollision) / DUREE_SORTIE_ROUTE, 1);
+            voiture.position.x = positionCollision.x + directionSortie * 4 * progression;
+            voiture.position.z = positionCollision.z + 1.5 * progression;
+            voiture.rotation.z = -directionSortie * 0.5 * progression;
+            voiture.rotation.y = ANGLE_BASE + directionSortie * 0.3 * progression;
+
+            if (progression === 1) {
+                etatJeu = 'termine';
+                ecranGameOver.hidden = false;
+            }
+            renderer.render(scene, camera);
+            return;
+        }
+
+        if (etatJeu === 'termine') {
+            renderer.render(scene, camera);
+            return;
+        }
+
+        vitesseRoute = Math.min(vitesseRoute + ACCELERATION_ROUTE * deltaTemps, VITESSE_MAX);
+
+        // 1. Défilement des tronçons de route
+        if (longueurTroncon > 0) {
+            const longueurTotale = NB_TRONCONS * longueurTroncon;
+            for (const morceau of troncons) {
+                morceau.position.z += vitesseRoute * facteurTemps;
+                if (morceau.position.z > longueurTroncon) {
+                    morceau.position.z -= longueurTotale;
+                }
+            }
+        }
+
+        // 2. Déplacement de la voiture obstacle
+        if (voiture_obstacle) {
+            voiture_obstacle.position.z += (vitesseRoute - VITESSE_OBSTACLE) * facteurTemps;
+
+            // Une fois doublée et passée derrière toi, on la replace au loin sur une voie aléatoire
+            if (voiture_obstacle.position.z > 10) {
+                ajouterPoint();
+                voiture_obstacle.position.z = -80;
+                voiture_obstacle.position.x = choisirVoieLibre(voiture_obstacle2);
+            }
+        }
+
+
+         // 2. Déplacement de la voiture obstacle2
+        if (voiture_obstacle2) {
+            voiture_obstacle2.position.z += (vitesseRoute - VITESSE_OBSTACLE2) * facteurTemps;
+            if (rangeeConesActive) {
+                rangeeCones.position.z = voiture_obstacle2.position.z;
+            }
+
+            // Une fois doublée et passée derrière toi, on la replace au loin sur une voie aléatoire
+            if (voiture_obstacle2.position.z > 10) {
+                ajouterPoint();
+                if (rangeeConesActive) {
+                    rangeeConesActive = false;
+                    rangeeCones.visible = false;
+                } else {
+                    depassementsDepuisCones += 1;
+                    if (depassementsDepuisCones >= intervalleCones && conesPrets) {
+                        rangeeConesActive = true;
+                        depassementsDepuisCones = 0;
+                        intervalleCones = 3 + Math.floor(Math.random() * 4);
+                        voiture_obstacle2.position.x = choisirVoieLibre(voiture_obstacle);
+                        rangeeCones.position.set(voiture_obstacle2.position.x, 0, -100);
+                        rangeeCones.visible = true;
+                    }
+                }
+                voiture_obstacle2.position.z = -100;
+                if (!rangeeConesActive) {
+                    voiture_obstacle2.position.x = choisirVoieLibre(voiture_obstacle);
+                }
+                voiture_obstacle2.visible = !rangeeConesActive;
+            }
+        }
+
+        // 3. Déplacement de ta voiture (avec un braquage doux de 0.15 rad au lieu de 12)
+        if (voiture) {
+            if (touches.gauche && voiture.position.x > -BORD_ROUTE) {
+                voiture.position.x -= VITESSE_VIRAGE * facteurTemps;
+                voiture.rotation.y = ANGLE_BASE + 0.15;
+            } else if (touches.droite && voiture.position.x < BORD_ROUTE) {
+                voiture.position.x += VITESSE_VIRAGE * facteurTemps;
+                voiture.rotation.y = ANGLE_BASE - 0.15;
+            } else {
+                voiture.rotation.y = ANGLE_BASE;
+            }
+        }
+
+        if (voiture) {
+            const collisionAvecCone = rangeeConesActive && cones.some((cone) => detecterCollision(voiture, cone));
+            if (collisionAvecCone) {
+                points -= 3;
+                valeurScore.textContent = String(points);
+                disperserCones();
+                if (points < 0) {
+                    commencerSortieRoute();
+                }
+            } else {
+                const voituresObstacles = [voiture_obstacle, ...(rangeeConesActive ? [] : [voiture_obstacle2])];
+                if (voituresObstacles.some((obstacle) => obstacle && detecterCollision(voiture, obstacle))) {
+                    commencerSortieRoute();
+                }
+            }
+        }
+
+        renderer.render(scene, camera);
+    }
+    animer();
+
+    // Adapter à la taille de la fenêtre
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+</script>
+</body>
+</html>
