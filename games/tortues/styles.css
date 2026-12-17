@@ -211,6 +211,29 @@ h1 {
     text-shadow: 0 0 12px rgba(255, 232, 107, 0.75);
 }
 
+.race-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+#start-race {
+    border: 1px solid rgba(125, 244, 255, 0.65);
+    border-radius: 12px;
+    padding: 12px 24px;
+    min-height: 48px;
+    color: #0b1420;
+    font: 800 1.05rem "Exo 2", sans-serif;
+    background: linear-gradient(140deg, #fff5a8, #ffe86b);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#start-race[hidden] {
+    display: none;
+}
+
 canvas {
     width: 100%;
     max-width: 1200px;
@@ -220,6 +243,14 @@ canvas {
     border-radius: 10px;
     border: 2px solid rgba(125, 244, 255, 0.45);
     background: #0f1f3f;
+    touch-action: manipulation;
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .storm-layer {
+        animation: none;
+    }
 }
 
 @media (max-width: 700px) {

@@ -38,6 +38,9 @@ function afficherPierres(pierres) {
 
     const image = document.createElement('img');
     image.src = pierre.image;
+    image.alt = pierre.nom || 'Pierre';
+    image.loading = 'lazy';
+    image.decoding = 'async';
     pierreCard.appendChild(image);
 
     const content = document.createElement('div');

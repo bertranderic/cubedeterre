@@ -31,7 +31,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <section class="game-container" aria-label="Zone de jeu Snake">
             <div class="title-wrap">
                 <h1>Snake Arena</h1>
-                <p>Utilise les flèches du clavier pour survivre le plus longtemps possible.</p>
+                <p>Utilise les flèches, les boutons tactiles ou glisse sur le plateau pour jouer.</p>
             </div>
 
             <div class="game-stage">
@@ -45,14 +45,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 </section>
             </div>
 
+            <div class="mobile-dpad" aria-label="Contrôles directionnels tactiles">
+                <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Haut">▲</button>
+                <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Gauche">◀</button>
+                <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Bas">▼</button>
+                <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Droite">▶</button>
+            </div>
+
             <div class="all-score" aria-label="Tableau des scores">
                 <h3>Score <span id="score"></span></h3>
                 <h3>High score <span id="hight_score"></span></h3>
                 <button class="reset" onclick="refreshPage()">Reset</button>
             </div>
 
-            <div class="controls-hint">Touches: ↑ ↓ ← →</div>
-        </div>
+            <div class="controls-hint">Clavier : ↑ ↓ ← → · Mobile : glisser ou croix directionnelle</div>
+        </section>
     </main>
 </body>
 </html>

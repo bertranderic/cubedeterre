@@ -19,6 +19,7 @@ const sounds = {
     bgm: new Audio("sounds/fond_musique.mp3")
 };
 sounds.bgm.loop = true;
+sounds.bgm.preload = "none";
 
 // IMAGES
 const sprites = [];
@@ -741,23 +742,49 @@ document.getElementById("share-score-button").addEventListener("click", function
     partagerScore({ nomJeu: "Casse-brique infini", score: total, unite: "points", bouton: this });
 });
 
+function tryStartFromMenu() {
+    if (game.running || game.imagesLoaded < CONST.SPRITE_COUNT + 5) return;
+    startNewGame();
+}
+
+const startGameBtn = document.getElementById("start-game");
+if (startGameBtn) startGameBtn.addEventListener("click", tryStartFromMenu);
+document.getElementById("start-screen").addEventListener("click", tryStartFromMenu);
+
 document.addEventListener("keydown", (e) => {
     if ((e.key === "y" || e.key === "Y") && !game.running) {
-        if (game.imagesLoaded < CONST.SPRITE_COUNT + 5) return;
-        startNewGame();
+        tryStartFromMenu();
     }
 });
 
-canvas.addEventListener("mousemove", (e) => {
+function movePaddleToClientX(clientX) {
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
     const scale = canvas.width / rect.width;
     const zone = getGameZone();
-    const mouseX = (e.clientX - rect.left) * scale;
+    const mouseX = (clientX - rect.left) * scale;
     const w = getPaddleWidth();
-    
+
     paddle.x = mouseX - w / 2;
     if (paddle.x < zone.x) paddle.x = zone.x;
     if (paddle.x > zone.maxX - w) paddle.x = zone.maxX - w;
+}
+
+canvas.addEventListener("mousemove", (e) => {
+    movePaddleToClientX(e.clientX);
 });
+canvas.addEventListener("pointerdown", (e) => {
+    if (e.cancelable) e.preventDefault();
+    movePaddleToClientX(e.clientX);
+});
+canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" && e.cancelable) e.preventDefault();
+    movePaddleToClientX(e.clientX);
+});
+canvas.addEventListener("touchmove", (e) => {
+    if (!e.touches.length) return;
+    if (e.cancelable) e.preventDefault();
+    movePaddleToClientX(e.touches[0].clientX);
+}, { passive: false });
 
 loadSprites();

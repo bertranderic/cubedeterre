@@ -19,17 +19,26 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  min-height: 100vh;
-  padding: 20px 12px 0;
-  font-family: "Work Sans", sans-serif;
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+  font-family: "Work Sans", system-ui, -apple-system, sans-serif;
   color: var(--text);
   background:
     radial-gradient(circle at 14% 16%, rgba(255, 179, 71, 0.18), transparent 34%),
     radial-gradient(circle at 85% 10%, rgba(123, 182, 255, 0.2), transparent 34%),
     linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+}
+
+a,
+button,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hero {
@@ -42,7 +51,7 @@ body {
   box-shadow: var(--shadow);
   background-image:
     linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.1)),
-    url("assets/images/baniere.png");
+    url("assets/images/baniere.webp");
   background-size: cover;
   background-position: center;
 }
@@ -93,6 +102,38 @@ h1 {
   margin: 0 0 8px;
   text-align: center;
   color: var(--text-soft);
+  max-width: 58ch;
+}
+
+.search-wrap {
+  width: min(980px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.search-wrap input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(248, 251, 255, 0.96);
+}
+
+.game-count {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 179, 71, 0.16);
+  border: 1px solid rgba(255, 179, 71, 0.4);
+  color: #ffe5bd;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.no-games-msg {
+  margin: 12px 0 4px;
+  color: var(--text-soft);
+  text-align: center;
 }
 
 .games-grid {
@@ -109,22 +150,35 @@ h1 {
   margin: 0;
 }
 
+.games-grid li[hidden] {
+  display: none;
+}
+
 .games-grid a {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 48px;
   text-decoration: none;
   color: #f7fbff;
   font-weight: 700;
   padding: 11px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   background: var(--surface-soft);
   transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
 }
 
 .games-grid a:hover {
   transform: translateY(-2px);
-  filter: brightness(1.04);
+  filter: brightness(1.06);
   border-color: rgba(255, 179, 71, 0.7);
+}
+
+.games-grid a:active {
+  transform: scale(0.98);
+  border-color: var(--accent);
 }
 
 #section-2 {
@@ -132,6 +186,8 @@ h1 {
   margin-bottom: 34px;
   border-radius: 16px;
   padding: 16px 14px;
+  content-visibility: auto;
+  contain-intrinsic-size: 140px;
 }
 
 .newsletter {
@@ -218,15 +274,58 @@ footer {
 }
 
 @media (max-width: 760px) {
-  .hero {
-    height: 170px;
-    border-radius: 18px 18px 0 0;
+  body {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
   }
 
-  #section-1,
-  #section-2 {
+  .hero,
+  main,
+  footer {
+    width: 100%;
+  }
+
+  .hero {
+    height: 148px;
+    border-radius: 16px 16px 0 0;
+    border-width: 2px;
+  }
+
+  .panel {
+    border-width: 2px;
+  }
+
+  #section-1 {
     border-radius: 0 0 14px 14px;
-    padding: 14px 8px;
+    padding: 16px 10px;
+    gap: 10px;
+  }
+
+  #section-2 {
+    border-radius: 14px;
+    padding: 14px 10px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(0.95rem, 4.6vw, 1.35rem);
+  }
+
+  .intro {
+    font-size: 0.94rem;
+  }
+
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .games-grid a {
+    font-size: 0.9rem;
+    padding: 10px 8px;
+    min-height: 52px;
+    line-height: 1.25;
   }
 
   .newsletter-row {
@@ -236,5 +335,12 @@ footer {
   button {
     width: 100%;
     min-width: 0;
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 340px) {
+  .games-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -49,18 +49,31 @@ const planetes = [
     new Planete("neptune", 3.385, 0.015, 900, "rgb(153, 50, 204)", rad, 0, 0)
 ];
 
-// Gestion de la pause (Touche 'p')
+// Gestion de la pause (Touche 'p' ou toucher l'écran sur mobile)
 let enPause = false;
+let pauseTimeout = null;
+
+function basculerPause() {
+    enPause = !enPause;
+    if (pauseTimeout) {
+        clearTimeout(pauseTimeout);
+        pauseTimeout = null;
+    }
+    if (enPause) {
+        pauseTimeout = setTimeout(() => {
+            enPause = false;
+            pauseTimeout = null;
+        }, 5000);
+    }
+}
 
 window.addEventListener('keydown', (event) => {
     if (event.key === 'p' || event.key === 'P') {
-        enPause = true;
-        // Reprise automatique après 5 secondes (comme ton time.sleep(5))
-        setTimeout(() => {
-            enPause = false;
-        }, 5000);
+        basculerPause();
     }
 });
+
+canvas.addEventListener('click', basculerPause);
 
 const etoiles = [];
 for (let i = 0; i < 150; i++) {

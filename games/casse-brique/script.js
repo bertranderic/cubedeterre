@@ -407,6 +407,26 @@ document.querySelectorAll(".share-score-button").forEach((button) => {
     });
 });
 
+function lancerDepuisEcranAccueil() {
+    if (jeuLance || imagesChargees < totalImages) return;
+    if (partieTerminee) {
+        demarrerNouvellePartie();
+        return;
+    }
+    document.getElementById("start-screen").style.display = "none";
+    const ecranVictoire = document.getElementById("victory-screen");
+    if (ecranVictoire) ecranVictoire.style.display = "none";
+    victoireAffichee = false;
+    partieTerminee = false;
+    document.getElementById("game-board").style.display = "block";
+    jeuLance = true;
+    boucleDeJeu();
+}
+
+const startGameBtn = document.getElementById("start-game");
+if (startGameBtn) startGameBtn.addEventListener("click", lancerDepuisEcranAccueil);
+document.getElementById("start-screen").addEventListener("click", lancerDepuisEcranAccueil);
+
 // 3. ÉCOUTEUR DE TOUCHES (Lancement du jeu)
 document.addEventListener("keydown", function(event) {
     const touche = event.key.toLowerCase();
@@ -426,45 +446,35 @@ document.addEventListener("keydown", function(event) {
     }
 
     if ((event.key === "y" || event.key === "Y") && !jeuLance) {
-        if (imagesChargees < totalImages) {
-            console.log("Patientez, les images chargent encore...");
-            return;
-        }
-
-        if (partieTerminee) {
-            demarrerNouvellePartie();
-            return;
-        }
-
-        document.getElementById("start-screen").style.display = "none";
-        const ecranVictoire = document.getElementById("victory-screen");
-        if (ecranVictoire) ecranVictoire.style.display = "none";
-        victoireAffichee = false;
-        partieTerminee = false;
-        document.getElementById("game-board").style.display = "block";
-        
-        jeuLance = true;
-        boucleDeJeu(); 
+        lancerDepuisEcranAccueil();
     }
 });
 
-// GESTION DE LA SOURIS SYNCHRONISÉE (Canvas 700px)
-canvas.addEventListener("mousemove", function(event) {
+// GESTION DE LA SOURIS ET DU TACTILE SYNCHRONISÉE (Canvas 700px)
+function deplacerRaquetteClientX(clientX) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width; // Gère l'échelle si étiré en CSS
-    let sourisX = (event.clientX - rect.left) * scaleX;
-    
-    // Centre la raquette sur la souris (largeur raquette = 50, donc moitié = 25)
-    paddlePosX = sourisX - 25;
-    
-    // Contraintes des bords (Canvas de 700px - 50px de raquette = 650px max)
-    if (paddlePosX < 0) {
-        paddlePosX = 0;
-    }
-    if (paddlePosX > canvas.width - 50) {
-        paddlePosX = canvas.width - 50;
-    }
+    if (!rect.width) return;
+    const scaleX = canvas.width / rect.width;
+    const sourisX = (clientX - rect.left) * scaleX;
+    paddlePosX = Math.max(0, Math.min(canvas.width - 50, sourisX - 25));
+}
+
+canvas.addEventListener("mousemove", function(event) {
+    deplacerRaquetteClientX(event.clientX);
 });
+canvas.addEventListener("pointerdown", function(event) {
+    if (event.cancelable) event.preventDefault();
+    deplacerRaquetteClientX(event.clientX);
+});
+canvas.addEventListener("pointermove", function(event) {
+    if (event.pointerType === "touch" && event.cancelable) event.preventDefault();
+    deplacerRaquetteClientX(event.clientX);
+});
+canvas.addEventListener("touchmove", function(event) {
+    if (!event.touches.length) return;
+    if (event.cancelable) event.preventDefault();
+    deplacerRaquetteClientX(event.touches[0].clientX);
+}, { passive: false });
 
 // 4. BOUCLE DE JEU
 function boucleDeJeu() {

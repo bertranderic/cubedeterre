@@ -46,7 +46,7 @@ header {
   box-shadow: var(--shadow);
   background-image:
     linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.08)),
-    url("../../../assets/images/baniere.png");
+    url("../../../assets/images/baniere.webp");
   background-size: cover;
   background-position: center;
 }

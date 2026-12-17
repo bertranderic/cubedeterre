@@ -39,11 +39,16 @@ let tours = 0;
 let seconde = 5;
 
 let animationID;
+let lastFrameTime = 0;
 
-// Sélection aléatoire d'un obstacle
-img_obstacle.src = list_obstacle[Math.floor(Math.random() * 3)];
+// Préchargement des images d'obstacles pour éviter un rechargement réseau à chaque voiture
+const imgsObstacles = list_obstacle.map((src) => {
+    const im = new Image();
+    im.src = src;
+    return im;
+});
+img_obstacle = imgsObstacles[Math.floor(Math.random() * imgsObstacles.length)];
 xx_obstacle = xx_position_obstacle[Math.floor(Math.random() * 2)];
-ctx.drawImage(img_obstacle, xx_obstacle, yy_obstacle, 45, 75);
 
 // Fonction pour gérer la fin de jeu
 function gameOver() {
@@ -64,30 +69,35 @@ shareScoreButton.addEventListener("click", function () {
 });
 
 // Fonction pour gérer le déplacement aléatoire des obstacles
-function hasardObstacle() {
-    yy_obstacle += vitesse_obstacle;
+function hasardObstacle(delta) {
+    yy_obstacle += vitesse_obstacle * delta;
     if (yy_obstacle > canvas.height) {
-        img_obstacle.src = list_obstacle[Math.floor(Math.random() * 3)];
+        img_obstacle = imgsObstacles[Math.floor(Math.random() * imgsObstacles.length)];
         xx_obstacle = xx_position_obstacle[Math.floor(Math.random() * 2)];
-        ctx.drawImage(img_obstacle, xx_obstacle, yy_obstacle, 45, 75);
         points += 1;
         yy_obstacle = 25;
         vitesse_obstacle += 0.5;
     }
-    ctx.drawImage(img_obstacle, xx_obstacle, yy_obstacle, 45, 75);
+    if (img_obstacle.complete && img_obstacle.naturalWidth > 0) {
+        ctx.drawImage(img_obstacle, xx_obstacle, yy_obstacle, 45, 75);
+    }
 }
 
 // Fonction pour gérer les bonus
-function bonus() {
-    tours += 1;
-    if (tours == 100) {
+function bonus(delta) {
+    tours += delta;
+    if (xx_bonus === undefined && tours >= 100) {
         xx_bonus = xx_position_bonus[Math.floor(Math.random() * 2)];
     } else if (tours >= 400) {
-        yy_bonus += 8;
-        ctx.drawImage(img_bonus, xx_bonus, yy_bonus, 64, 64);
+        if (xx_bonus === undefined) xx_bonus = xx_position_bonus[Math.floor(Math.random() * 2)];
+        yy_bonus += 8 * delta;
+        if (img_bonus.complete && img_bonus.naturalWidth > 0) {
+            ctx.drawImage(img_bonus, xx_bonus, yy_bonus, 64, 64);
+        }
         if (yy_bonus > canvas.height + 10) {
             yy_bonus = 50;
             tours = 0;
+            xx_bonus = undefined;
         }
     }
 }
@@ -132,22 +142,23 @@ function collisionObstacle() {
     return false;
 }
 
-// Fonction d'initialisation du jeu
-function init() {
+// Fonction d'initialisation du jeu (normalisée à 60 FPS pour écrans 60/90/120 Hz)
+function init(timestamp) {
+    const delta = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 16.6667, 2.5) : 1;
+    lastFrameTime = timestamp || performance.now();
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img_route, 0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img_auto, xx_auto, yy_auto, 45, 75);
-    hasardObstacle();
-    bonus(tours);
+    if (img_route.complete && img_route.naturalWidth > 0) ctx.drawImage(img_route, 0, 0, canvas.width, canvas.height);
+    if (img_auto.complete && img_auto.naturalWidth > 0) ctx.drawImage(img_auto, xx_auto, yy_auto, 45, 75);
+    hasardObstacle(delta);
+    bonus(delta);
     capture_bonus();
     scorePoint();
-   
-    
 
     if (auto_droite && xx_auto < 280) {
-        xx_auto += 5;
-    } else if (xx_auto > 120) {
-        xx_auto -= 5;
+        xx_auto = Math.min(280, xx_auto + 5 * delta);
+    } else if (!auto_droite && xx_auto > 120) {
+        xx_auto = Math.max(120, xx_auto - 5 * delta);
     }
 
     if (collisionObstacle()) {
@@ -160,6 +171,7 @@ function init() {
 // Gestion des événements clavier
 document.addEventListener("keydown", function(event) {
     if (event.key === "ArrowRight") {
+        event.preventDefault();
         auto_droite = true;
     }
 });
@@ -170,10 +182,32 @@ document.addEventListener("keyup", function(event) {
     }
 });
 
-setInterval(minuteur, 1000);
+// Gestion tactile (bouton mobile + maintien direct sur le canvas)
+const mobileLaneBtn = document.getElementById("mobile-lane-btn");
+function activerVoieDroite(e) {
+    e.preventDefault();
+    auto_droite = true;
+    if (mobileLaneBtn) mobileLaneBtn.classList.add("active");
+}
+function relacherVoieDroite() {
+    auto_droite = false;
+    if (mobileLaneBtn) mobileLaneBtn.classList.remove("active");
+}
+[canvas, mobileLaneBtn].filter(Boolean).forEach((el) => {
+    el.addEventListener("pointerdown", activerVoieDroite);
+    el.addEventListener("pointerup", relacherVoieDroite);
+    el.addEventListener("pointercancel", relacherVoieDroite);
+    el.addEventListener("pointerleave", relacherVoieDroite);
+});
+window.addEventListener("blur", relacherVoieDroite);
+
+const timerId = setInterval(() => {
+    minuteur();
+    if (seconde < 0) clearInterval(timerId);
+}, 1000);
 
 setTimeout(() => {
-    init();
+    requestAnimationFrame(init);
 }, 6000);
 
 

@@ -3,7 +3,8 @@ const ctx = canvas.getContext('2d');
 const spanScore = document.getElementById("score");
 const spanHightScore = document.getElementById("hight_score");
 const shareScoreButton = document.getElementById("share-score-button");
-let direction = ""; 
+let direction = "";
+let pendingDirection = "";
 const gridSize = 20; 
 
 let snakeBody = [
@@ -70,6 +71,7 @@ function updateHighScore(nouveauScore) {
 function refreshPage(){
     snakeBody = [{ x: 100, y: 100 }];
     direction = "";
+    pendingDirection = "";
     score = 0;
     gameOver = false;
     spanScore.textContent = score;
@@ -110,19 +112,64 @@ function drawApple(){
 
 
 
+function setDirection(nouvelleDir) {
+    if (gameOver) return;
+    const base = direction || pendingDirection;
+    if (nouvelleDir === "right" && base !== "left") pendingDirection = "right";
+    if (nouvelleDir === "left" && base !== "right") pendingDirection = "left";
+    if (nouvelleDir === "up" && base !== "down") pendingDirection = "up";
+    if (nouvelleDir === "down" && base !== "up") pendingDirection = "down";
+}
+
 window.addEventListener('keydown', (event) => {
     if (gameOver) {
         if (event.key === "Enter") refreshPage();
         return;
     }
-    if (event.key === "ArrowRight" && direction !== "left")  direction = "right";
-    if (event.key === "ArrowLeft"  && direction !== "right") direction = "left";
-    if (event.key === "ArrowUp"    && direction !== "down")  direction = "up";   
-    if (event.key === "ArrowDown"  && direction !== "up")    direction = "down";
+    if (["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+    }
+    if (event.key === "ArrowRight") setDirection("right");
+    if (event.key === "ArrowLeft") setDirection("left");
+    if (event.key === "ArrowUp") setDirection("up");
+    if (event.key === "ArrowDown") setDirection("down");
 });
+
+// Contrôles tactiles : boutons D-pad
+document.querySelectorAll(".dpad-btn").forEach((btn) => {
+    const dir = btn.dataset.dir;
+    btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        setDirection(dir);
+    });
+});
+
+// Contrôles tactiles : glissement (swipe) sur le plateau
+let touchStartX = 0;
+let touchStartY = 0;
+canvas.addEventListener("touchstart", (e) => {
+    if (!e.touches.length) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+canvas.addEventListener("touchend", (e) => {
+    if (!e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+        setDirection(dx > 0 ? "right" : "left");
+    } else {
+        setDirection(dy > 0 ? "down" : "up");
+    }
+}, { passive: true });
 
 function gameLoop() {
     if (gameOver) return;
+    if (pendingDirection) {
+        direction = pendingDirection;
+    }
     
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 

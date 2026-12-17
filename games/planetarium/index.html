@@ -16,14 +16,21 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100dvh;
+            padding: 8px;
             overflow: hidden;
             font-family: sans-serif;
+            touch-action: manipulation;
         }
 
         canvas {
+            max-width: 100%;
+            max-height: calc(100dvh - 16px);
+            width: auto;
+            height: auto;
             background-color: rgb(15, 15, 15);
             box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+            cursor: pointer;
         }
     </style>
 <!-- Google Tag Manager -->

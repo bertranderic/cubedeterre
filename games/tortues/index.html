@@ -26,13 +26,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="storm-layer"></div>
 
     <header class="hero">
-        <p class="badge">Mode Tempete</p>
+        <p class="badge">Mode Tempête</p>
         <h1>Course des Tortues Foudroyantes</h1>
-        <p>Appuie sur <strong>P</strong> pour lancer la course et regarde qui survivra aux eclairs.</p>
+        <p>Appuie sur <strong>P</strong> ou touche la piste pour lancer la course et regarde qui survivra aux éclairs.</p>
     </header>
 
     <main class="arena">
         <canvas id="canvas" width="1200" height="375">Le canvas n'est pas supporte sur ce navigateur.</canvas>
+        <div class="race-actions">
+            <button id="start-race" type="button">Lancer la course</button>
+        </div>
         <section id="race-result" class="race-result" aria-live="polite" hidden>
             <p class="result-kicker">Course terminée</p>
             <h2 id="race-winner"></h2>

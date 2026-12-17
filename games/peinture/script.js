@@ -1,4 +1,4 @@
-﻿const artworks = [
+const artworks = [
   { file: "peinture_dessin/peinture (1).jpg", title: "Oeuvre 001" },
   { file: "peinture_dessin/peinture (10).jpg", title: "Oeuvre 002" },
   { file: "peinture_dessin/peinture (100).jpg", title: "Oeuvre 003" },
@@ -283,12 +283,17 @@ let current = 0;
 let isPlaying = true;
 let intervalId = null;
 let delaySeconds = Number(speedRange.value);
-const THUMB_BATCH_SIZE = 48;
+const THUMB_BATCH_SIZE = window.innerWidth <= 760 ? 24 : 48;
 let renderedThumbs = 0;
 const thumbButtons = [];
 
 function toSrc(file) {
   return encodeURI(file);
+}
+
+function toThumbSrc(file) {
+  const thumbFile = file.replace(/^peinture_dessin\//, "thumbs/").replace(/\.jpg$/i, ".webp");
+  return encodeURI(thumbFile);
 }
 
 function renderImage(index) {
@@ -381,7 +386,7 @@ function renderThumbBatch() {
     btn.setAttribute("aria-label", `Afficher ${work.title}`);
 
     const img = document.createElement("img");
-    img.src = toSrc(work.file);
+    img.src = toThumbSrc(work.file);
     img.alt = work.title;
     img.loading = "lazy";
     img.decoding = "async";
@@ -460,6 +465,30 @@ window.addEventListener("keydown", (event) => {
     default:
       break;
   }
+});
+
+// Navigation tactile par glissement (swipe) sur l'image principale
+let swipeStartX = 0;
+let swipeStartY = 0;
+mainImage.addEventListener("touchstart", (e) => {
+  if (!e.touches.length) return;
+  swipeStartX = e.touches[0].clientX;
+  swipeStartY = e.touches[0].clientY;
+}, { passive: true });
+mainImage.addEventListener("touchend", (e) => {
+  if (!e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - swipeStartX;
+  const dy = e.changedTouches[0].clientY - swipeStartY;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+    if (dx < 0) nextImage();
+    else prevImage();
+  }
+}, { passive: true });
+
+// Pause le diaporama quand l'onglet passe en arrière-plan (économie de données/batterie mobile)
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearAutoPlay();
+  else startAutoPlay();
 });
 
 renderThumbBatch();

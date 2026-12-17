@@ -1,13 +1,17 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#121a31">
     <meta name="description" content="Petits jeux gratuits en ligne en javascript, sans téléchargement et sans inscription" />
     <meta name="keywords" content="jeu, game, programmation, javascript" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121a31'/%3E%3Crect x='12' y='12' width='40' height='40' rx='6' fill='%23ffb347'/%3E%3Crect x='12' y='12' width='40' height='14' rx='6' fill='%234caf50'/%3E%3C/svg%3E">
+    <link rel="preload" as="image" href="assets/images/baniere.webp" type="image/webp" fetchpriority="high">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Work+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 
     <link rel="stylesheet" href="style.css">
 
@@ -31,11 +35,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <main>
     <section id="section-1" class="panel">
-      <p class="badge">Bibliotheque arcade</p>
+      <p class="badge">Bibliothèque arcade</p>
       <h1>Bienvenue sur Cube de terre</h1>
-      <p class="intro">Selectionne ton jeu et lance une partie instantanement, sans installation.</p>
+      <p class="intro">Sélectionne ton jeu et lance une partie instantanément, sans installation.</p>
 
-      <ul class="games-grid">
+      <div class="search-wrap">
+        <input id="game-search" type="search" placeholder="Rechercher un jeu (ex : snake, 3D, échecs...)" autocomplete="off" aria-label="Rechercher un jeu">
+        <span id="game-count" class="game-count" aria-live="polite">31 jeux</span>
+      </div>
+
+      <ul class="games-grid" id="games-grid">
         <li><a id="lien-jeu-1" href="games/pong/index.html">Pong</a></li>
         <li><a id="lien-jeu-2" href="games/tape-mouches/index.html">Tape les mouches</a></li>
         <li><a id="lien-jeu-3" href="games/bonhomme-pendu/index.html">Bonhomme pendu</a></li>
@@ -44,37 +53,38 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li><a id="lien-jeu-6" href="games/calculatrice/index.html">Calculatrice</a></li>
         <li><a id="lien-jeu-7" href="games/imc/index.html">Calcul IMC</a></li>
         <li><a id="lien-jeu-8" href="games/quiz/index.html">Quiz art</a></li>
-        <li><a id="lien-jeu-9" href="games/wikipedia/index.html">Recherche Wikipedia</a></li>
+        <li><a id="lien-jeu-9" href="games/wikipedia/index.html">Recherche Wikipédia</a></li>
         <li><a id="lien-jeu-10" href="games/cookie/index.html">Cookies</a></li>
-        <li><a id="lien-jeu-11" href="games/carre_magique/index.html">Carre magique</a></li>
+        <li><a id="lien-jeu-11" href="games/carre_magique/index.html">Carré magique</a></li>
         <li><a id="lien-jeu-12" href="games/minuterie/index.html">Minuterie</a></li>
         <li><a id="lien-jeu-13" href="games/snake/index.html">Snake</a></li>
-        <li><a id="lien-jeu-14" href="games/chess/index.html">Echecs</a></li>
-        <li><a id="lien-jeu-15" href="games/ckeckers/index.html">Jeu de dame</a></li>
+        <li><a id="lien-jeu-14" href="games/chess/index.html">Échecs</a></li>
+        <li><a id="lien-jeu-15" href="games/ckeckers/index.html">Jeu de dames</a></li>
         <li><a id="lien-jeu-16" href="games/missile/index.html">Missile infernal</a></li>
-        <li><a id="lien-jeu-17" href="games/bibi/index.html">Bibi attrape les etoiles</a></li>
+        <li><a id="lien-jeu-17" href="games/bibi/index.html">Bibi attrape les étoiles</a></li>
         <li><a id="lien-jeu-18" href="games/pierres/index.html">Collection de pierres</a></li>
         <li><a id="lien-jeu-19" href="games/tortues/index.html">Course de tortues</a></li>
-        <li><a id="lien-jeu-20" href="games/planetarium/index.html">Mini planetarium</a></li>
+        <li><a id="lien-jeu-20" href="games/planetarium/index.html">Mini planétarium</a></li>
         <li><a id="lien-jeu-21" href="games/casse-brique/index.html">Casse-brique</a></li>
         <li><a id="lien-jeu-22" href="games/casse-brique_infini/index.html">Casse-brique ♾️</a></li>
         <li><a id="lien-jeu-23" href="games/microscopie/index.html">Microscopie</a></li>
         <li><a id="lien-jeu-24" href="games/roche_papier_ciseau/index.html">Roche papier ciseau</a></li>
-        <li><a id="lien-jeu-25" href="games/peinture/index.html">Galerie Personnel</a></li>
-        <li><a id="lien-jeu-26" href="games/yum/index.html">Yum 5 des</a></li>
-        <li><a id="lien-jeu-27" href="games/poeme/index.html">Poesie yeux bleu</a></li>
+        <li><a id="lien-jeu-25" href="games/peinture/index.html">Galerie personnelle</a></li>
+        <li><a id="lien-jeu-26" href="games/yum/index.html">Yum 5 dés</a></li>
+        <li><a id="lien-jeu-27" href="games/poeme/index.html">Poésie yeux bleus</a></li>
         <li><a id="lien-jeu-28" href="games/robot/index.html">Voyance le fun</a></li>
         <li><a id="lien-jeu-29" href="games/hacking/index.html">Hacking le fun</a></li>
         <li><a id="lien-jeu-30" href="games/ponge/index.html">Pong sans "e"</a></li>
-        <li><a id="lien-jeu-31" href="games/course_3d/index.html">Course de voiture 3d</a></li>
+        <li><a id="lien-jeu-31" href="games/course_3d/index.html">Course de voiture 3D</a></li>
       </ul>
+      <p id="no-games-msg" class="no-games-msg" hidden>Aucun jeu trouvé pour cette recherche.</p>
     </section>
 
     <section id="section-2" class="panel">
-      <form  name="Abonnement" class="newsletter" netlify>
-        <label for="abonner">S'abonner aux nouveautes</label>
+      <form name="Abonnement" class="newsletter" netlify>
+        <label for="abonner">S'abonner aux nouveautés</label>
         <div class="newsletter-row">
-          <input id="abonner" name="email" type="email" placeholder="Ton email" required>
+          <input id="abonner" name="email" type="email" placeholder="Ton email" autocomplete="email" required>
           <button type="submit">S'abonner</button>
         </div>
       </form>
@@ -84,6 +94,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <footer>
     <p id="contact">contact: <a href="mailto:beric3069@gmail.com">Me contacter</a></p>
   </footer>
-    
+
+  <script>
+    (() => {
+      const input = document.getElementById("game-search");
+      const count = document.getElementById("game-count");
+      const emptyMsg = document.getElementById("no-games-msg");
+      const items = Array.from(document.querySelectorAll("#games-grid li"));
+      if (!input || !items.length) return;
+      const normalize = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const index = items.map((li) => ({ li, text: normalize(li.textContent || "") }));
+      input.addEventListener("input", () => {
+        const q = normalize(input.value.trim());
+        let visible = 0;
+        for (const item of index) {
+          const match = !q || item.text.includes(q);
+          item.li.hidden = !match;
+          if (match) visible += 1;
+        }
+        count.textContent = visible + (visible > 1 ? " jeux" : " jeu");
+        emptyMsg.hidden = visible > 0;
+      });
+    })();
+  </script>
 </body>
 </html>

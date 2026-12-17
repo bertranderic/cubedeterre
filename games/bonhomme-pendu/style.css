@@ -43,7 +43,7 @@ header {
     border-radius: 28px 28px 0 0;
     border: 3px solid var(--accent);
     border-bottom: none;
-    background-image: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.15)), url("../../assets/images/baniere.png");
+    background-image: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.15)), url("../../assets/images/baniere.webp");
     background-size: cover;
     background-position: center;
     box-shadow: var(--shadow);

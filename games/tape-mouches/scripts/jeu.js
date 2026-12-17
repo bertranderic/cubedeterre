@@ -13,53 +13,37 @@ function dessiner() {
   CONTEXT.drawImage(FOND_IMG, 0, 0)
   mouchesEcrasees = [];
   for (let i = 0; i < mouches.length; i++) {
-   
     const mouche = mouches[i];
     if (mouche.ecraser) {
       CONTEXT.drawImage(ECRASE_MOUCHE_IMG, mouche.x, mouche.y);
       mouchesEcrasees.push(mouche);
-    }
-    else {
+    } else {
       const r = mouche.rayon;
       const theta = ANGLES[i] + ANGLES_OFFSETS[i];
       const x = mouche.centreX + r * Math.cos(theta);
       const y = mouche.centreY + r * Math.sin(theta);
       mouche.x = x;
       mouche.y = y;
-      ANGLES[i] += ANGLE_INCREMENT  * vitesseMouches ;
-      if(difficulterInfernale) {
+      ANGLES[i] += ANGLE_INCREMENT * vitesseMouches;
+      if (difficulterInfernale) {
         CONTEXT.drawImage(MOUCHE_IMG, x, y, 20, 20);
-        if(mouchesEcrasees.length >= 15){
-          CONTEXT.drawImage(TAPETTE_IMG, tapetteX, tapetteY, 80, 266);
-          powerUpTapette = true;
-          if(mouchesEcrasees.length == 15 & frames < 1){
-            sonGrandeTapette();
-            frames = frames + 1
-          }
-          
-        }
-        else if(powerUpTapette == false){
-          CONTEXT.drawImage(TAPETTE_IMG, tapetteX, tapetteY);
-        }
-      }
-      else{
+      } else {
         CONTEXT.drawImage(MOUCHE_IMG, x, y);
-        if(mouchesEcrasees.length >= 10){
-          CONTEXT.drawImage(TAPETTE_IMG, tapetteX, tapetteY, 80, 266);
-          powerUpTapette = true;
-          if(mouchesEcrasees.length == 10 & frames < 1){
-            sonGrandeTapette();
-            frames = frames + 1
-          }
-          
-          
-        }
-        else if(powerUpTapette == false)
-        {
-          CONTEXT.drawImage(TAPETTE_IMG, tapetteX, tapetteY);
-        }
       }
     }
+  }
+
+  // Dessiner la tapette une seule fois par image (au lieu de 30x par image)
+  const seuilPowerUp = difficulterInfernale ? 15 : 10;
+  if (mouchesEcrasees.length >= seuilPowerUp) {
+    powerUpTapette = true;
+    if (frames < 1) {
+      sonGrandeTapette();
+      frames = frames + 1;
+    }
+    CONTEXT.drawImage(TAPETTE_IMG, tapetteX, tapetteY, 80, 266);
+  } else {
+    CONTEXT.drawImage(TAPETTE_IMG, tapetteX, tapetteY);
   }
   
   requestAnimationFrame(dessiner);
@@ -85,8 +69,9 @@ function initialiserJeu() {
     mouches.push(mouche);
   }
   
-  CANVAS.addEventListener("mousemove",moveTapette);
-  CANVAS.addEventListener("click", gererClic);
+  CANVAS.style.touchAction = "none";
+  CANVAS.addEventListener("pointermove", moveTapette);
+  CANVAS.addEventListener("pointerdown", gererClic);
   document.getElementById("reloadButton").addEventListener("click", rechargerPage);
   document.getElementById("reloadButtonGagner").addEventListener("click", rechargerPage);
   

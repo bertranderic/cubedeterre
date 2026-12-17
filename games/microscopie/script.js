@@ -103,6 +103,24 @@
     if(e.target === lightbox) closeLB();
   });
 
+  // Navigation tactile par glissement (swipe) dans la lightbox
+  let lbTouchX = 0;
+  let lbTouchY = 0;
+  lightbox.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    lbTouchX = e.touches[0].clientX;
+    lbTouchY = e.touches[0].clientY;
+  }, { passive: true });
+  lightbox.addEventListener('touchend', (e) => {
+    if (!e.changedTouches.length || !lightbox.classList.contains('show')) return;
+    const dx = e.changedTouches[0].clientX - lbTouchX;
+    const dy = e.changedTouches[0].clientY - lbTouchY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) showNext();
+      else showPrev();
+    }
+  }, { passive: true });
+
   // Search & filter
   function applyFilter(){
     const q = search.value.trim().toLowerCase();

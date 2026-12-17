@@ -31,8 +31,11 @@ body, html {
 .game-container {
     position: relative;
     width: 100%;
-    height: 100%;
-    padding: 20px;
+    height: 100dvh;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background-color: var(--fond-container);
     border: 4px solid var(--bordure-neon);
     border-radius: 8px;
@@ -108,14 +111,18 @@ body, html {
     outline-offset: 3px;
 }
 
+.start-game-button,
 .share-score-button {
-    padding: 12px 20px;
+    padding: 14px 24px;
+    min-height: 48px;
     border: 1px solid rgba(0, 255, 170, 0.55);
     border-radius: 8px;
     color: #06120d;
     font: 700 0.85rem 'Press Start 2P', monospace;
     background: linear-gradient(180deg, #9affdf, #00ffaa);
     cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 0 18px rgba(0, 255, 170, 0.28);
 }
 
 /* Animation clignotante pour le texte "Appuyez sur Y" */
@@ -131,12 +138,29 @@ body, html {
 /* --- CANVAS DU JEU --- */
 #game-board {
     display: none; /* Caché par défaut au chargement */
-    width: 100%;  /* Largeur fixe à l'écran */
-    height: 100%; /* Hauteur fixe à l'écran */
+    width: 100%;
+    max-width: min(100%, calc((100dvh - 32px) * 1.75));
+    aspect-ratio: 700 / 400;
+    height: auto;
     background-color: #000000;
     border: 5px solid var(--bordure-canvas);
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+    touch-action: none;
+    user-select: none;
+}
+
+@media (max-width: 700px) {
+    #start-screen h1,
+    #victory-screen h1 {
+        font-size: clamp(1.2rem, 6vw, 2rem);
+    }
+
+    #start-screen h4,
+    #victory-screen h4 {
+        font-size: 0.72rem;
+        padding: 0 12px;
+    }
 }
 
 /* --- ETATS DES ÉCRANS (Géré par JS) --- */

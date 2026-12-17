@@ -76,23 +76,25 @@ function reinitialiserEtoile() {
     positionEtoile[1] = -50;
 }
 
-// --- GESTION DES TOUCHES (CLAVIER) ---
+function recommencerPartie() {
+    score = 0;
+    vies = 3;
+    vitesseEtoile = vitesseInitialeEtoile;
+    vitesseBibi = 9;
+    reinitialiserEtoile();
+    particules = [];
+    gameOver = false;
+    xBibi = 0;
+    shareScoreButton.hidden = true;
+}
+
+// --- GESTION DES TOUCHES (CLAVIER + TACTILE) ---
 window.addEventListener("keydown", (e) => {
     if (!gameOver) {
         if (e.key === "ArrowLeft") { left = true; right = false; }
         if (e.key === "ArrowRight") { right = true; left = false; }
-    } else {
-        if (e.key === " ") { // Touche Espace pour recommencer
-            score = 0;
-            vies = 3;
-            vitesseEtoile = vitesseInitialeEtoile;
-            vitesseBibi = 9;
-            reinitialiserEtoile();
-            particules = [];
-            gameOver = false;
-            xBibi = 0;
-            shareScoreButton.hidden = true;
-        }
+    } else if (e.key === " ") {
+        recommencerPartie();
     }
 });
 
@@ -101,15 +103,47 @@ window.addEventListener("keyup", (e) => {
     if (e.key === "ArrowRight") right = false;
 });
 
-// --- BOUCLE DE JEU PRINCIPALE (60 FPS) ---
-function majJeu() {
+function deplacerBibiVersClientX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const canvasX = ((clientX - rect.left) / rect.width) * largeurFenetre;
+    const posCible = Math.max(0, Math.min(largeurFenetre - largeurBibi, canvasX - largeurBibi / 2));
+    xBibi = posCible - largeurFenetre / 2;
+}
+
+let pointeurActif = false;
+canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (gameOver) {
+        recommencerPartie();
+        return;
+    }
+    pointeurActif = true;
+    deplacerBibiVersClientX(e.clientX);
+});
+canvas.addEventListener("pointermove", (e) => {
+    if (!pointeurActif || gameOver) return;
+    e.preventDefault();
+    deplacerBibiVersClientX(e.clientX);
+});
+const stopperPointeur = () => { pointeurActif = false; };
+canvas.addEventListener("pointerup", stopperPointeur);
+canvas.addEventListener("pointercancel", stopperPointeur);
+
+let dernierFrameBibi = 0;
+
+// --- BOUCLE DE JEU PRINCIPALE (normalisée à 60 FPS) ---
+function majJeu(timestamp) {
+    const delta = dernierFrameBibi ? Math.min((timestamp - dernierFrameBibi) / 16.6667, 2.5) : 1;
+    dernierFrameBibi = timestamp || performance.now();
+
     // 1. Calcul du tremblement d'écran
     decalageX = 0;
     decalageY = 0;
     if (dureeTremblement > 0) {
         decalageX = Math.floor((Math.random() - 0.5) * forceTremblement * 2);
         decalageY = Math.floor((Math.random() - 0.5) * forceTremblement * 2);
-        dureeTremblement--;
+        dureeTremblement = Math.max(0, dureeTremblement - delta);
     }
 
     // Effacer le fond (Couleur bleu nuit : rgb(19, 41, 75))
@@ -131,22 +165,22 @@ function majJeu() {
 
     if (!gameOver) {
         // Accélération du jeu
-        vitesseEtoile += accelerationContinue;
-        vitesseBibi += accelerationContinue * 0.5;
+        vitesseEtoile += accelerationContinue * delta;
+        vitesseBibi += accelerationContinue * 0.5 * delta;
 
         // Déplacement de Bibi
         let posBibiX = largeurFenetre / 2 + xBibi;
         let posBibiY = hauteurFenetre - hauteurBibi;
 
         if (left && posBibiX > 0) {
-            xBibi -= vitesseBibi;
+            xBibi -= vitesseBibi * delta;
         } else if (right && posBibiX < largeurFenetre - largeurBibi) {
-            xBibi += vitesseBibi;
+            xBibi += vitesseBibi * delta;
         }
-        posBibiX = largeurFenetre / 2 + xBibi; // Recalcul après mouvement
+        posBibiX = Math.max(0, Math.min(largeurFenetre - largeurBibi, largeurFenetre / 2 + xBibi));
 
         // Déplacement de l'étoile
-        positionEtoile[1] += vitesseEtoile;
+        positionEtoile[1] += vitesseEtoile * delta;
 
         // Définition des boîtes de collision (AABB)
         let rectFiletBibi = { x: posBibiX, y: posBibiY, width: largeurBibi, height: 40 };
@@ -207,8 +241,8 @@ function majJeu() {
         ctx.fillText("GAME OVER", largeurFenetre / 2, hauteurFenetre / 2 - 20);
 
         ctx.fillStyle = "white";
-        ctx.font = "bold 30px Arial";
-        ctx.fillText("Appuie sur ESPACE pour rejouer", largeurFenetre / 2, hauteurFenetre / 2 + 40);
+        ctx.font = "bold 26px Arial";
+        ctx.fillText("Touche l'écran ou ESPACE pour rejouer", largeurFenetre / 2, hauteurFenetre / 2 + 40);
     }
 
     // Restaurer le contexte (annule le tremblement pour l'interface fixe)

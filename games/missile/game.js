@@ -27,9 +27,9 @@ function loadImage(src) {
   });
 }
 
-function loadSound(src, loop = false) {
+function loadSound(src, loop = false, preload = "none") {
   const audio = new Audio(src);
-  audio.preload = "auto";
+  audio.preload = preload;
   audio.loop = loop;
   return audio;
 }
@@ -51,22 +51,25 @@ async function loadAssets() {
     ["missile3b", "images/missile_niveau_3_2.png"]
   ];
 
-  for (const [key, path] of imageEntries) {
-    try {
-      assets.images[key] = await loadImage(path);
-    } catch (err) {
-      console.warn(err.message);
-      assets.images[key] = null;
-    }
-  }
+  // Chargement en parallèle pour démarrer rapidement sur réseau mobile
+  await Promise.all(
+    imageEntries.map(async ([key, path]) => {
+      try {
+        assets.images[key] = await loadImage(path);
+      } catch (err) {
+        console.warn(err.message);
+        assets.images[key] = null;
+      }
+    })
+  );
 
-  assets.sounds.click = loadSound("audio/click.mp3");
-  assets.sounds.shoot = loadSound("audio/tire.mp3");
-  assets.sounds.explosion = loadSound("audio/explosion.mp3");
-  assets.sounds.music = loadSound("audio/musique.mp3", true);
-  assets.sounds.gameOver = loadSound("audio/game-over.mp3");
-  assets.sounds.levelUp = loadSound("audio/level_suivant.mp3");
-  assets.sounds.win = loadSound("audio/gagner.mp3");
+  assets.sounds.click = loadSound("audio/click.mp3", false, "metadata");
+  assets.sounds.shoot = loadSound("audio/tire.mp3", false, "metadata");
+  assets.sounds.explosion = loadSound("audio/explosion.mp3", false, "metadata");
+  assets.sounds.music = loadSound("audio/musique.mp3", true, "none");
+  assets.sounds.gameOver = loadSound("audio/game-over.mp3", false, "none");
+  assets.sounds.levelUp = loadSound("audio/level_suivant.mp3", false, "none");
+  assets.sounds.win = loadSound("audio/gagner.mp3", false, "none");
 }
 
 function safePlay(audio) {
@@ -343,6 +346,47 @@ window.addEventListener("keyup", (e) => {
   if (key === " " || key === "spacebar") keys.shoot = false;
 });
 
+// Contrôles tactiles mobile
+function bindTouchControl(id, keyName) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  const press = (e) => {
+    e.preventDefault();
+    if (gameState === GameState.START) {
+      startGame();
+      return;
+    }
+    if (gameState === GameState.GAME_OVER || gameState === GameState.WIN) {
+      resetGame();
+      return;
+    }
+    keys[keyName] = true;
+    btn.classList.add("active");
+  };
+  const release = (e) => {
+    e.preventDefault();
+    keys[keyName] = false;
+    btn.classList.remove("active");
+  };
+  btn.addEventListener("pointerdown", press);
+  btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointercancel", release);
+  btn.addEventListener("pointerleave", release);
+}
+bindTouchControl("btn-left", "left");
+bindTouchControl("btn-right", "right");
+bindTouchControl("btn-fire", "shoot");
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (gameState === GameState.START) {
+    e.preventDefault();
+    startGame();
+  } else if (gameState === GameState.GAME_OVER || gameState === GameState.WIN) {
+    e.preventDefault();
+    resetGame();
+  }
+});
+
 // =========================
 // Gamepad (optionnel)
 // =========================
@@ -520,10 +564,10 @@ function drawStartScreen() {
   ctx.font = '64px "BebasCustom", Arial, sans-serif';
   ctx.fillText("ATTACK D'ALIENS", WIDTH / 2, HEIGHT / 2 - 80);
 
-  ctx.font = '28px "KanitCustom", Arial, sans-serif';
-  ctx.fillText("Appuie sur B, Entrée ou Espace pour commencer", WIDTH / 2, HEIGHT / 2);
-  ctx.fillText("Flèches gauche/droite ou manette pour pivoter", WIDTH / 2, HEIGHT / 2 + 45);
-  ctx.fillText("Espace / bouton A pour tirer", WIDTH / 2, HEIGHT / 2 + 90);
+  ctx.font = '26px "KanitCustom", Arial, sans-serif';
+  ctx.fillText("Touche l'écran ou appuie sur Espace pour commencer", WIDTH / 2, HEIGHT / 2);
+  ctx.fillText("Flèches / boutons ◀ ▶ pour pivoter", WIDTH / 2, HEIGHT / 2 + 45);
+  ctx.fillText("Espace / bouton TIR pour tirer", WIDTH / 2, HEIGHT / 2 + 90);
 }
 
 function drawGameOver() {
@@ -540,7 +584,7 @@ function drawGameOver() {
 
   ctx.font = '30px "KanitCustom", Arial, sans-serif';
   ctx.fillText(`Score final: ${score} points`, WIDTH / 2, HEIGHT / 2 + 45);
-  ctx.fillText("Appuie sur R pour recommencer", WIDTH / 2, HEIGHT / 2 + 95);
+  ctx.fillText("Touche l'écran ou R pour recommencer", WIDTH / 2, HEIGHT / 2 + 95);
 }
 
 function drawWin() {
@@ -557,7 +601,7 @@ function drawWin() {
 
   ctx.font = '30px "KanitCustom", Arial, sans-serif';
   ctx.fillText(`Vous avez un score de ${score} points`, WIDTH / 2, HEIGHT / 2 + 45);
-  ctx.fillText("Appuie sur R pour recommencer", WIDTH / 2, HEIGHT / 2 + 95);
+  ctx.fillText("Touche l'écran ou R pour recommencer", WIDTH / 2, HEIGHT / 2 + 95);
 }
 
 function drawPlaying() {

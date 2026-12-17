@@ -44,7 +44,7 @@ header {
     box-shadow: var(--shadow);
     background-image:
         linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.08)),
-        url("../../../assets/images/baniere.png");
+        url("../../../assets/images/baniere.webp");
     background-size: cover;
     background-position: center;
 }
@@ -183,6 +183,30 @@ h1 {
     border: 2px solid rgba(255, 255, 255, 0.14);
     background-image: url("../../../assets/images/img_voiture/route.png");
     background-size: cover;
+    touch-action: none;
+    user-select: none;
+}
+
+.mobile-lane-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    min-height: 52px;
+    border: 2px solid rgba(0, 213, 255, 0.7);
+    border-radius: 12px;
+    background: linear-gradient(140deg, #ffbe55, var(--accent));
+    color: #0b1420;
+    font: 700 1.05rem "Orbitron", sans-serif;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-lane-btn:active,
+.mobile-lane-btn.active {
+    filter: brightness(1.08);
+    transform: scale(0.98);
 }
 
 .instructions {

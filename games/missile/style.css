@@ -1,11 +1,13 @@
 @font-face {
   font-family: "KanitCustom";
   src: url("polices/Kanit_Regular.ttf") format("truetype");
+  font-display: swap;
 }
 
 @font-face {
   font-family: "BebasCustom";
   src: url("polices/BebasNeue_Regular.ttf") format("truetype");
+  font-display: swap;
 }
 
 :root {
@@ -24,42 +26,87 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--white);
-  height: 100%;
+  min-height: 100dvh;
   overflow: hidden;
   font-family: "KanitCustom", Arial, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 8px;
 }
 
 #game-wrapper {
   position: relative;
-  width: 800px;
-  height: 600px;
-  box-shadow: 0 0 30px rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.08);
+  width: min(800px, 100vw - 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
 canvas {
   display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 104px);
+  object-fit: contain;
   background: #000;
+  box-shadow: 0 0 30px rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.12);
+  touch-action: none;
+}
+
+#mobile-controls {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 10px;
+}
+
+.ctrl-btn {
+  min-height: 54px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  font: 700 1.25rem "KanitCustom", Arial, sans-serif;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ctrl-fire {
+  border-color: var(--red);
+  background: rgba(255, 59, 48, 0.35);
+}
+
+.ctrl-btn:active,
+.ctrl-btn.active {
+  transform: scale(0.96);
+  background: rgba(60, 255, 120, 0.4);
 }
 
 #share-score-button {
   position: absolute;
   left: 50%;
-  bottom: 28px;
+  bottom: 78px;
   transform: translateX(-50%);
-  padding: 12px 20px;
+  padding: 10px 18px;
+  min-height: 44px;
   border: 2px solid var(--green);
   border-radius: 8px;
-  color: var(--black);
+  color: #000;
   background: var(--green);
-  font: 700 18px "KanitCustom", Arial, sans-serif;
+  font: 700 clamp(14px, 4vw, 18px) "KanitCustom", Arial, sans-serif;
   cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
 }
 
 #share-score-button[hidden] {

@@ -2,48 +2,88 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#38bdf8">
     <title>Course 3D - Route Infinie</title>
     <style>
-        body { margin: 0; overflow: hidden; background-color: #38bdf8; }
-        canvas { display: block; }
+        html, body { margin: 0; padding: 0; overflow: hidden; background-color: #38bdf8; touch-action: none; user-select: none; -webkit-user-select: none; }
+        canvas { display: block; touch-action: none; }
         #score {
             position: fixed;
-            top: 16px;
-            left: 16px;
+            top: max(12px, env(safe-area-inset-top));
+            left: max(12px, env(safe-area-inset-left));
             padding: 8px 12px;
             border-collapse: collapse;
-            border-radius: 6px;
+            border-radius: 10px;
             background: rgb(0 0 0 / 65%);
             color: white;
-            font: 1rem Arial, sans-serif;
-            z-index: 1;
+            font: 0.95rem Arial, sans-serif;
+            z-index: 2;
         }
-        #score th, #score td { padding: 6px 8px; }
+        #score th, #score td { padding: 4px 8px; }
         #score th { text-align: left; }
         #score td { font-weight: bold; text-align: right; }
+        #touch-controls {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: space-between;
+            padding: 0 max(16px, env(safe-area-inset-left));
+            pointer-events: none;
+            z-index: 2;
+        }
+        .steer-btn {
+            pointer-events: auto;
+            width: clamp(72px, 22vw, 108px);
+            height: clamp(64px, 16vw, 84px);
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.55);
+            color: #fff;
+            font: 700 2rem Arial, sans-serif;
+            display: grid;
+            place-items: center;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .steer-btn.active,
+        .steer-btn:active {
+            background: rgba(249, 115, 22, 0.85);
+            transform: scale(0.96);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            #touch-controls { opacity: 0.55; }
+        }
         #game-over {
             position: fixed;
             inset: 0;
             display: grid;
             place-content: center;
             gap: 16px;
-            background: rgb(0 0 0 / 75%);
+            padding: 20px;
+            background: rgb(0 0 0 / 78%);
             color: white;
             font-family: Arial, sans-serif;
             text-align: center;
-            z-index: 1;
+            z-index: 3;
         }
         #game-over[hidden] { display: none; }
-        #game-over h1 { margin: 0; font-size: 3rem; }
+        #game-over h1 { margin: 0; font-size: clamp(2rem, 9vw, 3rem); }
         #game-over button {
             justify-self: center;
+            min-width: 200px;
+            min-height: 48px;
             padding: 12px 24px;
             border: 0;
-            border-radius: 6px;
+            border-radius: 10px;
             background: #f97316;
             color: white;
             font-size: 1rem;
+            font-weight: bold;
             cursor: pointer;
+            touch-action: manipulation;
         }
         #game-over p {
             margin: 0;
@@ -73,6 +113,10 @@
         <tr><th scope="row">Meilleur score</th><td id="best-score-value">0</td></tr>
     </tbody>
 </table>
+<div id="touch-controls" aria-label="Contrôles tactiles">
+    <button id="btn-left" class="steer-btn" type="button" aria-label="Tourner à gauche">◀</button>
+    <button id="btn-right" class="steer-btn" type="button" aria-label="Tourner à droite">▶</button>
+</div>
 <div id="game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-title" hidden>
     <h1 id="game-over-title">Game Over</h1>
     <p>Collision ! Ta course est terminée.</p>
@@ -96,9 +140,10 @@
     camera.position.set(0, 3.5, 6); // Caméra derrière la voiture
     camera.lookAt(0, 1, -10);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const estMobile = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+    const renderer = new THREE.WebGLRenderer({ antialias: !estMobile, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, estMobile ? 1.5 : 2));
     document.body.appendChild(renderer.domElement);
 
     // 2. Lumières
@@ -157,8 +202,7 @@
         voiture.rotation.y = ANGLE_BASE;
     });
 
-    // Les événements clavier ne déplacent pas directement la voiture : ils mémorisent
-    // quelles touches sont enfoncées, puis la boucle d'animation les lit à chaque image.
+    // Les événements clavier et tactiles mémorisent la direction active pour la boucle d'animation.
     const touches = { gauche: false, droite: false };
     window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') touches.gauche = true;
@@ -168,6 +212,43 @@
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') touches.gauche = false;
         if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') touches.droite = false;
     });
+
+    function lierBoutonTactile(bouton, direction) {
+        const activer = (e) => {
+            e.preventDefault();
+            touches[direction] = true;
+            bouton.classList.add('active');
+        };
+        const desactiver = (e) => {
+            e.preventDefault();
+            touches[direction] = false;
+            bouton.classList.remove('active');
+        };
+        bouton.addEventListener('pointerdown', activer);
+        bouton.addEventListener('pointerup', desactiver);
+        bouton.addEventListener('pointercancel', desactiver);
+        bouton.addEventListener('pointerleave', desactiver);
+    }
+    lierBoutonTactile(document.getElementById('btn-left'), 'gauche');
+    lierBoutonTactile(document.getElementById('btn-right'), 'droite');
+
+    // Permet aussi de toucher la moitié gauche ou droite de l'écran directement sur le canvas
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (e.clientX < window.innerWidth / 2) {
+            touches.gauche = true;
+            touches.droite = false;
+        } else {
+            touches.droite = true;
+            touches.gauche = false;
+        }
+    });
+    const relacherCanvas = () => {
+        touches.gauche = false;
+        touches.droite = false;
+    };
+    renderer.domElement.addEventListener('pointerup', relacherCanvas);
+    renderer.domElement.addEventListener('pointercancel', relacherCanvas);
+    window.addEventListener('blur', relacherCanvas);
 
 
 
@@ -335,17 +416,29 @@
         }
     }
 
+    const boiteJoueur = new THREE.Box3();
+    const boiteObstacle = new THREE.Box3();
+
     function detecterCollision(voitureJoueur, obstacle) {
-        // Les boîtes englobantes 3D permettent de tester rapidement le chevauchement.
+        // Réutilise les boîtes englobantes 3D pour éviter des allocations à chaque image.
         voitureJoueur.updateWorldMatrix(true, true);
         obstacle.updateWorldMatrix(true, true);
-        const boiteJoueur = new THREE.Box3().setFromObject(voitureJoueur);
-        const boiteObstacle = new THREE.Box3().setFromObject(obstacle);
+        boiteJoueur.setFromObject(voitureJoueur);
+        boiteObstacle.setFromObject(obstacle);
         return boiteJoueur.intersectsBox(boiteObstacle);
     }
 
+    let animationActive = true;
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            derniereImage = performance.now();
+        }
+    });
+
     function animer() {
+        if (!animationActive) return;
         requestAnimationFrame(animer);
+        if (document.hidden) return;
         const maintenant = performance.now();
         // deltaTemps rend les mouvements cohérents même si la fréquence d'images varie.
         const deltaTemps = Math.min((maintenant - derniereImage) / 1000, 0.05);
@@ -365,13 +458,17 @@
                 etatJeu = 'termine';
                 document.getElementById('final-score').textContent = `Score final : ${points} points`;
                 ecranGameOver.hidden = false;
+                document.getElementById('touch-controls').style.display = 'none';
+                renderer.render(scene, camera);
+                animationActive = false;
+                return;
             }
             renderer.render(scene, camera);
             return;
         }
 
         if (etatJeu === 'termine') {
-            renderer.render(scene, camera);
+            animationActive = false;
             return;
         }
 

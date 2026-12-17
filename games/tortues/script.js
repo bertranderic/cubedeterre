@@ -6,86 +6,104 @@ const ctx = canvas.getContext('2d');
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
 
-// Chargement des images de fond et des tortues
-const image_fond = new Image();
-image_fond.src = 'fond.jpg';
+// Chargement fiable des images (Promise réelle)
+function chargerImage(src) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(img);
+        img.src = src;
+    });
+}
 
-const tortue_1_img = new Image();
-tortue_1_img.src = 'tortue1.png';
-
-const tortue_2_img = new Image();
-tortue_2_img.src = 'tortue2.png';
-
-const tortue_3_img = new Image();
-tortue_3_img.src = 'tortue3.png';
+let image_fond;
+let tortue_1_img;
+let tortue_2_img;
+let tortue_3_img;
+let imagesPretes = false;
 
 // Position initiale des tortues
 let v1 = 0;
 let v2 = 0;
 let v3 = 0;
 
-// Vitesse de déplacement des tortues
+// Vitesse de déplacement des tortues (calibrée à 60 FPS)
 const vitesse = [getRandomInt(1, 5), getRandomInt(1, 3), getRandomInt(1, 8)];
 
 // Facteur de vitesse pour l'accélération
 const acceleration = 0.3;
-let tortue_a_accelerer = null; 
+let tortue_a_accelerer = null;
 
 // Variable pour indiquer si la course a commencé
 let courseCommencee = false;
 let courseTerminee = false;
+let dernierTemps = 0;
+const startButton = document.getElementById('start-race');
 
 // Fonction pour afficher le texte des instructions
 function afficherInstructions() {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.6)"; // Fond noir semi-transparent pour rendre le texte lisible
+    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    ctx.fillStyle = "#FFFFFF"; // Texte blanc
+    ctx.fillStyle = "#FFFFFF";
     ctx.font = "bold 28px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("🐢 LA GRANDE COURSE DES TORTUES 🐢", WIDTH / 2, HEIGHT / 2 - 30);
-    
-    ctx.font = "20px sans-serif";
-    ctx.fillText("Appuyez sur 'P' pour lancer la course !", WIDTH / 2, HEIGHT / 2 + 20);
+
+    ctx.font = "22px sans-serif";
+    ctx.fillText("Touche la piste ou appuie sur 'P' pour lancer !", WIDTH / 2, HEIGHT / 2 + 24);
+}
+
+function dessinerScene() {
+    if (image_fond && image_fond.complete && image_fond.naturalWidth > 0) {
+        ctx.drawImage(image_fond, 0, 0, WIDTH, HEIGHT);
+    } else {
+        ctx.fillStyle = "#0f1f3f";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+    if (tortue_1_img && tortue_1_img.naturalWidth > 0) ctx.drawImage(tortue_1_img, v1, 50, 60, 60);
+    if (tortue_2_img && tortue_2_img.naturalWidth > 0) ctx.drawImage(tortue_2_img, v2, 150, 60, 60);
+    if (tortue_3_img && tortue_3_img.naturalWidth > 0) ctx.drawImage(tortue_3_img, v3, 250, 60, 60);
 }
 
 // Chargement des images avant d'afficher le départ
-Promise.all([image_fond, tortue_1_img, tortue_2_img, tortue_3_img]).then(() => {
-    // Dessiner l'état initial (ligne de départ)
-    ctx.drawImage(image_fond, 0, 0, WIDTH, HEIGHT);
-    ctx.drawImage(tortue_1_img, v1, 50, 60, 60);
-    ctx.drawImage(tortue_2_img, v2, 150, 60, 60);
-    ctx.drawImage(tortue_3_img, v3, 250, 60, 60);
-    
-    // Afficher les instructions par-dessus
-    afficherInstructions();
+Promise.all([
+    chargerImage('fond.jpg'),
+    chargerImage('tortue1.png'),
+    chargerImage('tortue2.png'),
+    chargerImage('tortue3.png')
+]).then(([fond, t1, t2, t3]) => {
+    image_fond = fond;
+    tortue_1_img = t1;
+    tortue_2_img = t2;
+    tortue_3_img = t3;
+    imagesPretes = true;
+    dessinerScene();
+    if (!courseCommencee && !courseTerminee) {
+        afficherInstructions();
+    }
 });
 
-// Boucle principale du jeu
-function mainLoop() {
+// Boucle principale du jeu (normalisée au temps écoulé pour écrans 60/90/120 Hz)
+function mainLoop(timestamp) {
     if (!courseCommencee) return;
+
+    const delta = dernierTemps ? Math.min((timestamp - dernierTemps) / 16.6667, 2.5) : 1;
+    dernierTemps = timestamp;
 
     const positionsAvant = [v1, v2, v3];
 
-    // Effacer l'écran
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
-
-    // Dessiner le fond
-    ctx.drawImage(image_fond, 0, 0, WIDTH, HEIGHT);
-
-    // Dessiner les tortues
-    ctx.drawImage(tortue_1_img, v1, 50, 60, 60);
-    ctx.drawImage(tortue_2_img, v2, 150, 60, 60);
-    ctx.drawImage(tortue_3_img, v3, 250, 60, 60);
+    dessinerScene();
 
     // Mettre à jour les positions
-    v1 += vitesse[0];
-    v2 += vitesse[1];
-    v3 += vitesse[2];
+    v1 += vitesse[0] * delta;
+    v2 += vitesse[1] * delta;
+    v3 += vitesse[2] * delta;
 
-    // Appliquer l'accélération à la tortue sélectionnée
     if (tortue_a_accelerer !== null) {
-        vitesse[tortue_a_accelerer] += acceleration;
+        vitesse[tortue_a_accelerer] += acceleration * delta;
     }
 
     // Si une tortue atteint la fin de l'écran
@@ -99,10 +117,10 @@ function mainLoop() {
 
     if (arrivees.length > 0) {
         courseCommencee = false;
-        
+
         ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
-        ctx.fillStyle = "#FFD700"; // Couleur Or pour le gagnant
+        ctx.fillStyle = "#FFD700";
         ctx.font = "bold 30px sans-serif";
         ctx.textAlign = "center";
 
@@ -120,12 +138,20 @@ function mainLoop() {
         return;
     }
 
-    // Continuer la boucle principale
+    requestAnimationFrame(mainLoop);
+}
+
+function lancerCourse() {
+    if (!imagesPretes || courseCommencee || courseTerminee) return;
+    courseCommencee = true;
+    dernierTemps = 0;
+    if (startButton) startButton.hidden = true;
     requestAnimationFrame(mainLoop);
 }
 
 function afficherGagnant(message) {
     courseTerminee = true;
+    if (startButton) startButton.hidden = true;
     document.getElementById("race-winner").textContent = message;
     document.getElementById("race-result").hidden = false;
 }
@@ -138,11 +164,15 @@ document.getElementById("restart-race").addEventListener("click", function () {
     window.location.reload();
 });
 
-// Gestion des événements
+if (startButton) {
+    startButton.addEventListener("click", lancerCourse);
+}
+canvas.addEventListener("click", lancerCourse);
+
+// Gestion des événements clavier
 document.addEventListener('keydown', function(event) {
-    if ((event.key === 'p' || event.key === 'P') && !courseCommencee && !courseTerminee) {
-        courseCommencee = true;
-        mainLoop();
+    if (event.key === 'p' || event.key === 'P') {
+        lancerCourse();
     }
 });
 

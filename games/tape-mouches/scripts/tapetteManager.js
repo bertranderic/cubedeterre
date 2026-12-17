@@ -9,32 +9,43 @@ function sonGrandeTapette(){
   }
 
 }
-function moveTapette(e) {
+function getCanvasCoords(e) {
   const rect = CANVAS.getBoundingClientRect();
-  tapetteX = e.clientX - rect.left - LARGEUR_TAPETTE / 2;
-  tapetteY = e.clientY - rect.top - HAUTEUR_TAPETTE + HAUTEUR_TAPETTE_OFFSET;
-   
+  const scaleX = rect.width ? CANVAS.width / rect.width : 1;
+  const scaleY = rect.height ? CANVAS.height / rect.height : 1;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+}
+
+function moveTapette(e) {
+  const pos = getCanvasCoords(e);
+  tapetteX = pos.x - LARGEUR_TAPETTE / 2;
+  tapetteY = pos.y - HAUTEUR_TAPETTE + HAUTEUR_TAPETTE_OFFSET;
 }
 
 function gererClic(event) {
-  const rect = CANVAS.getBoundingClientRect();
-  clicX = event.clientX - rect.left;
-  clicY = event.clientY - rect.top;
+  if (event.cancelable) event.preventDefault();
+  const pos = getCanvasCoords(event);
+  clicX = pos.x;
+  clicY = pos.y;
+  tapetteX = clicX - LARGEUR_TAPETTE / 2;
+  tapetteY = clicY - HAUTEUR_TAPETTE + HAUTEUR_TAPETTE_OFFSET;
 
-  // Debugging: Assurez-vous que clicX et clicY sont dans les limites du canvas
-  console.log(clicX, clicY);
+  // Zone de tolérance légèrement plus confortable sur tactile
+  const toleranceTactile = event.pointerType === "touch" ? 14 : 0;
 
   for (let i = 0; i < mouches.length; i++) {
     const mouche = mouches[i];
-    if (clicX >= mouche.x && clicX <= mouche.x + LARGEUR_MOUCHE &&
-        clicY >= mouche.y && clicY <= mouche.y + HAUTEUR_MOUCHE) {
+    if (mouche.ecraser) continue;
+    const bonus = powerUpTapette ? 30 : 0;
+    const pad = bonus + toleranceTactile;
+    if (clicX >= mouche.x - pad && clicX <= mouche.x + LARGEUR_MOUCHE + pad &&
+        clicY >= mouche.y - pad && clicY <= mouche.y + HAUTEUR_MOUCHE + pad) {
       mouche.ecraser = true;
-      TAPE_MOUCHE_AUDIO.play();
-      return;
-    } else if (powerUpTapette && clicX >= mouche.x - 30 && clicX <= mouche.x + LARGEUR_MOUCHE + 30 &&
-      clicY >= mouche.y - 30 && clicY <= mouche.y + HAUTEUR_MOUCHE + 30) {
-      mouche.ecraser = true;
-      TAPE_MOUCHE_AUDIO.play();
+      TAPE_MOUCHE_AUDIO.currentTime = 0;
+      TAPE_MOUCHE_AUDIO.play().catch(() => {});
       return;
     }
   }

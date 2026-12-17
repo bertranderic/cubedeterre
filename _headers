@@ -1,0 +1,37 @@
+# Cache agressif pour les médias statiques (mobile 4G/5G)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/games/*/images/*
+  Cache-Control: public, max-age=2592000
+
+/games/*/thumbs/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/games/*/peinture_dessin/*
+  Cache-Control: public, max-age=2592000
+
+/games/*/sounds/*
+  Cache-Control: public, max-age=2592000
+
+/games/*/audio/*
+  Cache-Control: public, max-age=2592000
+
+/games/*/images_3d/*
+  Cache-Control: public, max-age=2592000
+
+/*.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/games/*/*.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
