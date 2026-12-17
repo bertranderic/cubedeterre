@@ -217,12 +217,12 @@ class Canon {
   }
 
   pivoterGauche() {
-    this.angle += 1;
+    this.angle -= 1;
     if (this.angle >= 360) this.angle -= 360;
   }
 
   pivoterDroite() {
-    this.angle -= 1;
+    this.angle += 1;
     if (this.angle < 0) this.angle += 360;
   }
 
