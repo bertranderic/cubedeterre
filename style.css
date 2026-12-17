@@ -207,6 +207,26 @@ h1 {
   gap: 10px;
 }
 
+.seo-about {
+  width: min(980px, 100%);
+  margin: 16px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(123, 182, 255, 0.22);
+  color: var(--text-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.seo-about h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: #ffe5bd;
+}
+
+.seo-about p {
+  margin: 0;
+}
+
 input {
   min-height: 44px;
   border-radius: 10px;
