@@ -2,31 +2,15 @@
 <html lang="fr" class="dark">
 <head>
 
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T8R3MNWQ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Hacking le fun — Bac à sable et astuces code | Cube de terre</title>
-    <meta name="description" content="Découvre Le Beau Hacking : petites expériences créatives, bac à sable interactif et astuces de code ludiques en ligne sur Cube de terre.">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://cubedeterre.com/games/hacking/">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Cube de terre">
-    <meta property="og:locale" content="fr_CA">
-    <meta property="og:title" content="Hacking le fun — Bac à sable et astuces code | Cube de terre">
-    <meta property="og:description" content="Découvre Le Beau Hacking : petites expériences créatives, bac à sable interactif et astuces de code ludiques en ligne sur Cube de terre.">
-    <meta property="og:url" content="https://cubedeterre.com/games/hacking/">
-    <meta property="og:image" content="https://cubedeterre.com/assets/images/baniere.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Hacking le fun — Bac à sable et astuces code | Cube de terre">
-    <meta name="twitter:description" content="Découvre Le Beau Hacking : petites expériences créatives, bac à sable interactif et astuces de code ludiques en ligne sur Cube de terre.">
-    <meta name="twitter:image" content="https://cubedeterre.com/assets/images/baniere.png">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Hacking le fun — Bac à sable et astuces code","description":"Découvre Le Beau Hacking : petites expériences créatives, bac à sable interactif et astuces de code ludiques en ligne sur Cube de terre.","url":"https://cubedeterre.com/games/hacking/","inLanguage":"fr","isAccessibleForFree":true,"isPartOf":{"@type":"WebSite","name":"Cube de terre","url":"https://cubedeterre.com/"},"applicationCategory":"UtilitiesApplication","operatingSystem":"Any"}</script>
-<!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-57S6MFZ5');</script>
-    <!-- End Google Tag Manager -->
+    <title>Le Beau Hacking — L'Art du Code & Astuces</title>
     <!-- Chargement de Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Polices élégantes : Inter pour la lecture et JetBrains Mono pour le code -->
@@ -321,7 +305,7 @@
         // =========================================================================
         // 1. DONNÉES INITIALES : PÉPITES PYTHON, JAVASCRIPT & TOURS DE FORCE
         // =========================================================================
-        const STORAGE_KEY = 'le_beau_hacking_discoveries_v1';
+        const STORAGE_KEY = 'le_beau_hacking_discoveries_v3';
 
         const defaultDiscoveries = [
             {
@@ -423,11 +407,22 @@ ctx["fillStyl\\u0065"] = "#000";
 ctx["fillR\\u0065ct"](0, 0, 400, 300);
 window["r\\u0065qu\\u0065stAnimationFram\\u0065"](loop);`,
                 isCustom: false
+            },
+            {
+                id: 'init-8',
+                title: 'Creer une quine en python',
+                category:'Python',
+                tag: 'Quine',
+                description: 'Ecrire un programme qui a comme sortie lui-meme',
+                code: "code = 'code = %r;print(code %% code)';print(code % code)",
+                isCustom: false
             }
+
+
         ];
 
         // =========================================================================
-        // 2. GESTION DE L'ÉTAT & LOCALSTORAGE
+        // 2. GESTION DE L'ÉTAT & STOCKAGE LOCAL (localStorage)
         // =========================================================================
         let discoveries = [];
         let activeFilter = 'all';
@@ -437,26 +432,32 @@ window["r\\u0065qu\\u0065stAnimationFram\\u0065"](loop);`,
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
-                    discoveries = JSON.parse(saved);
-                } else {
-                    discoveries = [...defaultDiscoveries];
-                    saveDiscoveries();
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        const customItems = parsed.filter(item => item && item.isCustom);
+                        discoveries = [...customItems, ...defaultDiscoveries];
+                        return;
+                    }
                 }
             } catch (e) {
-                console.error("Erreur lecture localStorage:", e);
-                discoveries = [...defaultDiscoveries];
+                console.error("Erreur lecture localStorage :", e);
+                showToast("Impossible de lire le stockage local.");
             }
+            discoveries = [...defaultDiscoveries];
         }
 
         function saveDiscoveries() {
+            updateCounts();
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(discoveries));
-                updateCounts();
+                const customItems = discoveries.filter(item => item && item.isCustom);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(customItems));
+                return true;
             } catch (e) {
-                showToast("Impossible de sauvegarder localement.");
+                console.error("Erreur sauvegarde localStorage :", e);
+                showToast("Impossible d'enregistrer dans le stockage local.");
+                return false;
             }
         }
-
         // =========================================================================
         // 3. COLORATION SYNTAXIQUE LÉGÈRE & ÉCHAPPEMENT HTML
         // =========================================================================
@@ -644,10 +645,11 @@ window["r\\u0065qu\\u0065stAnimationFram\\u0065"](loop);`,
             };
 
             discoveries.unshift(newItem);
-            saveDiscoveries();
+            if (saveDiscoveries()) {
+                showToast("Découverte ajoutée et sauvegardée !");
+            }
             renderCards();
             this.reset();
-            showToast("Découverte ajoutée et sauvegardée !");
         });
 
         function deleteDiscovery(id) {
