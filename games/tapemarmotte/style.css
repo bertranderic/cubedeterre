@@ -316,7 +316,7 @@ h1 {
   background-color: #163a19;
   background-image:
     radial-gradient(circle at 50% 45%, rgba(16, 48, 22, 0.12) 0%, rgba(5, 16, 12, 0.56) 100%),
-    url("assets/images/herbe.png");
+    url("assets/images/herbe.png?v=2");
   background-size: cover, 220px 220px;
   background-repeat: no-repeat, repeat;
   box-shadow:
@@ -354,7 +354,7 @@ h1 {
   position: relative;
   width: 100%;
   aspect-ratio: 1.35 / 1;
-  background: url("assets/images/trousmarmote.png") center bottom / 100% auto no-repeat;
+  background: url("assets/images/trousmarmote.png?v=2") center bottom / 100% auto no-repeat;
   filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.42));
 }
 

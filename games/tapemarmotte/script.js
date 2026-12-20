@@ -7,10 +7,10 @@
     turbo: { label: "Turbo", delaiBase: 760, delaiMin: 430 }
   };
 
-  const IMAGE_MAIN = "assets/images/main.png";
-  const IMAGE_MAIN_TAPER = "assets/images/maintaper.png";
-  const IMAGE_MARMOTTE = "assets/images/marmotedetourer.png";
-  const IMAGE_CAROTTE = "assets/images/marmotecarotte.png";
+  const IMAGE_MAIN = "assets/images/main.png?v=2";
+  const IMAGE_MAIN_TAPER = "assets/images/maintaper.png?v=2";
+  const IMAGE_MARMOTTE = "assets/images/marmotedetourer.png?v=2";
+  const IMAGE_CAROTTE = "assets/images/marmotecarotte.png?v=2";
 
   // Préchargement des images pour éviter tout clignotement
   [IMAGE_MAIN, IMAGE_MAIN_TAPER, IMAGE_MARMOTTE, IMAGE_CAROTTE].forEach((src) => {

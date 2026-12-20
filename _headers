@@ -1,9 +1,9 @@
-# Cache agressif pour les médias statiques (mobile 4G/5G)
+# Cache revalidé automatiquement (ETag Netlify) pour les assets modifiables
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 /games/*/images/*
-  Cache-Control: public, max-age=2592000
+  Cache-Control: public, max-age=0, must-revalidate
 
 /games/*/thumbs/*
   Cache-Control: public, max-age=31536000, immutable
