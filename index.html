@@ -14,13 +14,13 @@
     <meta property="og:site_name" content="Portfolio Éric Bertrand — Cube de terre">
     <meta property="og:locale" content="fr_CA">
     <meta property="og:locale:alternate" content="fr_FR">
-    <meta property="og:title" content="Éric Bertrand — Portfolio Programmeur Web & JavaScript">
+    <meta property="og:title" content="Cube de terre — Portfolio Éric Bertrand">
     <meta property="og:description" content="Découvrez 33 réalisations interactives en JavaScript, HTML5 Canvas, Three.js, Phaser, WebAssembly et CSS conçues par Éric Bertrand et testables en ligne.">
     <meta property="og:url" content="https://cubedeterre.com/">
     <meta property="og:image" content="https://cubedeterre.com/assets/images/baniere.png">
     <meta property="og:image:alt" content="Portfolio de programmeur web d'Éric Bertrand — Cube de terre">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Éric Bertrand — Portfolio Programmeur Web & JavaScript">
+    <meta name="twitter:title" content="Cube de terre — Portfolio Éric Bertrand">
     <meta name="twitter:description" content="33 projets web interactifs (JavaScript, Canvas, Three.js, WebAssembly, API) créés par Éric Bertrand et testables directement dans le navigateur.">
     <meta name="twitter:image" content="https://cubedeterre.com/assets/images/baniere.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%2338bdf8'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
@@ -31,7 +31,7 @@
 
     <link rel="stylesheet" href="style.css?v=3">
 
-    <title>Éric Bertrand — Portfolio Programmeur Web &amp; JavaScript | Cube de terre</title>
+    <title>Cube de terre — Portfolio Éric Bertrand</title>
 
     <script type="application/ld+json">
     {
@@ -78,12 +78,8 @@
     }
     </script>
 
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-57S6MFZ5');</script>
+<!-- Google Tag Manager (production uniquement : cubedeterre.com) -->
+<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({"page_type":"portfolio_home","project_slug":"home","project_name":"Accueil Portfolio","project_category":"portfolio"});(function(w,d,s,l,i){var h=w.location.hostname;if(h!=='cubedeterre.com'&&h!=='www.cubedeterre.com'&&!/gtm_debug|gtm_preview/.test(w.location.search))return;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-57S6MFZ5');</script>
 <!-- End Google Tag Manager -->
 </head>
 
@@ -233,23 +229,68 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <script>
     (() => {
+      const pushEvent = (eventName, params = {}) => {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: eventName, ...params });
+      };
+
       const input = document.getElementById("game-search");
       const count = document.getElementById("game-count");
       const emptyMsg = document.getElementById("no-games-msg");
+      const grid = document.getElementById("games-grid");
       const items = Array.from(document.querySelectorAll("#games-grid li"));
-      if (!input || !items.length) return;
-      const normalize = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      const index = items.map((li) => ({ li, text: normalize(li.textContent || "") }));
-      input.addEventListener("input", () => {
-        const q = normalize(input.value.trim());
-        let visible = 0;
-        for (const item of index) {
-          const match = !q || item.text.includes(q);
-          item.li.hidden = !match;
-          if (match) visible += 1;
-        }
-        count.textContent = visible + (visible > 1 ? " projets" : " projet");
-        emptyMsg.hidden = visible > 0;
+      if (input && items.length) {
+        const normalize = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const index = items.map((li) => ({ li, text: normalize(li.textContent || "") }));
+        let searchTimer = null;
+        input.addEventListener("input", () => {
+          const raw = input.value.trim();
+          const q = normalize(raw);
+          let visible = 0;
+          for (const item of index) {
+            const match = !q || item.text.includes(q);
+            item.li.hidden = !match;
+            if (match) visible += 1;
+          }
+          count.textContent = visible + (visible > 1 ? " projets" : " projet");
+          emptyMsg.hidden = visible > 0;
+
+          clearTimeout(searchTimer);
+          if (raw.length >= 2) {
+            searchTimer = setTimeout(() => {
+              pushEvent("portfolio_search", { search_term: raw.slice(0, 60), results_count: visible });
+            }, 800);
+          }
+        });
+      }
+
+      if (grid) {
+        grid.addEventListener("click", (e) => {
+          const link = e.target.closest("a");
+          if (!link) return;
+          const href = link.getAttribute("href") || "";
+          const slugMatch = href.match(/games\/([^/]+)\//);
+          pushEvent("select_project", {
+            project_slug: slugMatch ? slugMatch[1] : href,
+            project_name: (link.querySelector(".project-title")?.textContent || link.textContent || "").trim(),
+            project_tag: (link.querySelector(".project-tag")?.textContent || "").trim()
+          });
+        });
+      }
+
+      const newsletterForm = document.querySelector('form[name="Abonnement"]');
+      if (newsletterForm) {
+        newsletterForm.addEventListener("submit", () => {
+          pushEvent("newsletter_signup", { form_name: "Abonnement" });
+        });
+      }
+
+      document.querySelectorAll("#contact a").forEach((link) => {
+        link.addEventListener("click", () => {
+          const href = link.getAttribute("href") || "";
+          const method = href.startsWith("mailto:") ? "email" : "mastodon";
+          pushEvent("contact_click", { contact_method: method, link_url: href });
+        });
       });
     })();
   </script>

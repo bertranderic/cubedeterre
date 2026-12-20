@@ -11,6 +11,16 @@ async function partagerScore({
 } = {}) {
   const texte = `🎮 J'ai fait ${score} ${unite} sur ${nomJeu} ! Peux-tu me battre ? 👉 ${url}`;
 
+  const suivrePartage = (methode) => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "share_score",
+      game_name: nomJeu,
+      score: String(score),
+      share_method: methode
+    });
+  };
+
   // 1. Partage natif (Mobile / navigateurs compatibles)
   if (navigator.share) {
     try {
@@ -19,6 +29,7 @@ async function partagerScore({
         text: texte,
         url: url
       });
+      suivrePartage("native_share");
       return;
     } catch (err) {
       // Si l'utilisateur annule le menu de partage, on ne fait rien
@@ -29,6 +40,7 @@ async function partagerScore({
   // 2. Repli sur ordinateur : copie dans le presse-papiers
   try {
     await navigator.clipboard.writeText(texte);
+    suivrePartage("clipboard");
     afficherConfirmation(bouton);
   } catch (err) {
     // Secours ultime pour anciens navigateurs ou contextes non-HTTPS
