@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1120">
+    <title>Photographie animalière | Cube de terre</title>
+    <meta name="author" content="Éric Bertrand">
+    <meta name="description" content="Projet Canvas d'Éric Bertrand : jeu de photographie animalière en forêt avec choix de caméra, objectifs 17-55mm à 300mm, rareté des oiseaux et galerie." />
+    <meta name="keywords" content="jeu photographie animalière, oiseaux forêt, jeu canvas javascript, photo nature, cube de terre, portfolio Éric Bertrand" />
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://cubedeterre.com/games/jeu_photographie/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Portfolio Éric Bertrand — Cube de terre">
+    <meta property="og:locale" content="fr_CA">
+    <meta property="og:title" content="Photographie animalière | Cube de terre">
+    <meta property="og:description" content="Projet JavaScript &amp; HTML5 Canvas d'Éric Bertrand : jeu de photographie animalière en forêt avec choix de caméra, objectifs 17-55mm à 300mm, rareté des oiseaux et galerie.">
+    <meta property="og:url" content="https://cubedeterre.com/games/jeu_photographie/">
+    <meta property="og:image" content="https://cubedeterre.com/assets/images/baniere.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Photographie animalière | Cube de terre">
+    <meta name="twitter:description" content="Projet JavaScript &amp; HTML5 Canvas d'Éric Bertrand : jeu de photographie animalière en forêt avec choix de caméra, objectifs 17-55mm à 300mm, rareté des oiseaux et galerie.">
+    <meta name="twitter:image" content="https://cubedeterre.com/assets/images/baniere.png">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Photographie animalière","description":"Projet JavaScript & HTML5 Canvas d'Éric Bertrand : jeu de photographie animalière en forêt avec choix de caméra, objectifs 17-55mm à 300mm, rareté des oiseaux et galerie.","url":"https://cubedeterre.com/games/jeu_photographie/","inLanguage":"fr","isAccessibleForFree":true,"author":{"@type":"Person","name":"Éric Bertrand","url":"https://cubedeterre.com/"},"isPartOf":{"@type":"WebSite","name":"Portfolio Éric Bertrand — Cube de terre","url":"https://cubedeterre.com/"},"playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any"}</script>
+    <link rel="stylesheet" href="css/style.css">
+<!-- Google Tag Manager (production uniquement : cubedeterre.com) -->
+<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({"page_type":"project","project_slug":"jeu_photographie","project_name":"Photographie animalière","project_category":"arcade"});(function(w,d,s,l,i){var h=w.location.hostname;if(h!=='cubedeterre.com'&&h!=='www.cubedeterre.com'&&!/gtm_debug|gtm_preview/.test(w.location.search))return;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-57S6MFZ5');</script>
+<!-- End Google Tag Manager -->
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-57S6MFZ5"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+    <main class="accueil">
+        <header class="titre-jeu">
+            <span class="sous-titre">EXPERIENCE PHOTO</span>
+            <h1>Photographie les animaux de la foret</h1>
+        </header>
+
+        <section id="ecran-accueil">
+            <div class="champs-config">
+                <div id="nom-joueur" class="champ">
+                    <div class="champ-entete">
+                        <label for="nom">Nom du photographe</label>
+                    </div>
+                    <input type="text" id="nom" placeholder="Ton nom">
+                </div>
+                <div class="choix-camera champ">
+                    <div class="champ-entete">
+                        <label for="camera">Camera</label>
+                        <span id="points-camera" class="badge-points">+10 pts</span>
+                    </div>
+                    <select id="camera">
+                        <option value="reflex">Reflex (+10 pts)</option>
+                        <option value="bridge">Bridge (+20 pts)</option>
+                        <option value="compact">Compact (+20 pts)</option>
+                    </select>
+                    <small id="info-camera" class="champ-info">3 objectifs au choix &middot; Facile</small>
+                </div>
+                <div class="choix-objectif champ">
+                    <div class="champ-entete">
+                        <label for="objectif">Objectif</label>
+                        <span id="points-objectif" class="badge-points">+10 pts</span>
+                    </div>
+                    <select id="objectif">
+                        <option value="objectif_1">17-55mm (+10 pts)</option>
+                        <option value="objectif_2">75mm (+20 pts)</option>
+                        <option value="objectif_3">300mm (+40 pts)</option>
+                    </select>
+                    <small id="info-objectif" class="champ-info">Grand champ de vision &middot; Facile</small>
+                </div>
+                <div class="choix-duree champ">
+                    <div class="champ-entete">
+                        <label for="duree">Duree</label>
+                    </div>
+                    <select id="duree">
+                        <option value="30">30 secondes</option>
+                        <option value="60" selected>60 secondes</option>
+                        <option value="90">90 secondes</option>
+                    </select>
+                    <small id="info-duree" class="champ-info">Partie standard</small>
+                </div>
+            </div>
+
+            <div class="resume-points" aria-live="polite">
+                <div class="detail-points">
+                    <span>Camera : <strong id="detail-points-camera">10 pts</strong></span>
+                    <span class="separateur" aria-hidden="true">+</span>
+                    <span>Objectif : <strong id="detail-points-objectif">10 pts</strong></span>
+                </div>
+                <div class="resume-droite">
+                    <span id="badge-difficulte" class="badge-difficulte facile">Facile</span>
+                    <div class="total-points">
+                        <span>Points</span>
+                        <strong id="points-total">20 pts</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tableau-scores" class="tableau-scores" aria-live="polite">
+            <div class="scores-entete">
+                <h2 id="titre-scores">Meilleurs scores &middot; 60s</h2>
+                <button id="btn-reset-scores" type="button" class="btn-reset-scores" style="display: none;">Effacer</button>
+            </div>
+            <ol id="liste-scores" class="liste-scores"></ol>
+        </section>
+
+        <button id="btn-play" type="button">
+            <span>COMMENCER</span>
+            <span aria-hidden="true">&#9654;</span>
+        </button>
+    </main>
+    <section id="game-play" style="display: none;">
+        <canvas id="canvas"></canvas>
+        <div id="ecran-fin" class="ecran-fin" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="titre-fin">
+            <div class="carte-fin">
+                <div class="fin-entete">
+                    <span class="sous-titre">PARTIE TERMINEE</span>
+                    <span id="badge-record" class="badge-record" style="display: none;">NOUVEAU RECORD !</span>
+                    <h2 id="titre-fin">Temps ecoule !</h2>
+                    <p id="fin-resume-joueur" class="fin-resume-joueur"></p>
+                </div>
+
+                <div class="fin-stats">
+                    <div class="fin-stat">
+                        <span>Score final</span>
+                        <strong id="fin-score">0 pts</strong>
+                    </div>
+                    <div class="fin-stat">
+                        <span>Oiseaux captures</span>
+                        <strong id="fin-cliches">0</strong>
+                    </div>
+                    <div class="fin-stat">
+                        <span>Bonus multi-capture</span>
+                        <strong id="fin-bonus-multi">+0 pts</strong>
+                    </div>
+                </div>
+
+                <div id="fin-raretes" class="fin-raretes"></div>
+
+                <div class="fin-galerie-section">
+                    <div class="fin-galerie-entete">
+                        <h3>Galerie de la partie</h3>
+                        <span id="fin-galerie-compteur" class="fin-galerie-compteur">0 photo</span>
+                    </div>
+                    <div id="fin-galerie" class="fin-galerie"></div>
+                </div>
+
+                <div class="fin-actions">
+                    <button id="btn-rejouer" type="button" class="btn-principal">REJOUER</button>
+                    <button id="btn-menu" type="button" class="btn-secondaire">MENU PRINCIPAL</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
