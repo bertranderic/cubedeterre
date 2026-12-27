@@ -2,169 +2,156 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0b1120">
-  <title>Tape la marmotte | Cube de terre</title>
+  <title>Tape la marmotte</title>
   <meta name="author" content="Éric Bertrand">
-  <meta name="description" content="Projet JavaScript &amp; CSS d'Éric Bertrand : jeu d'arcade rétro Tape la marmotte avec marmottes carottes bonus, effets spéciaux et record sauvegardé.">
-  <meta name="keywords" content="tape la marmotte, whack a mole, jeu arcade, effets spéciaux, rétro, javascript, css, cube de terre, Éric Bertrand">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://cubedeterre.com/games/tapemarmotte/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Portfolio Éric Bertrand — Cube de terre">
-  <meta property="og:locale" content="fr_CA">
-  <meta property="og:title" content="Tape la marmotte | Cube de terre">
-  <meta property="og:description" content="Tape un maximum de marmottes en 30 secondes et attrape les rares marmottes carottes (+5 pts) dans ce jeu d'arcade rétro signé Cube de terre.">
-  <meta property="og:url" content="https://cubedeterre.com/games/tapemarmotte/">
-  <meta property="og:image" content="https://cubedeterre.com/assets/images/baniere.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Tape la marmotte | Cube de terre">
-  <meta name="twitter:description" content="Tape un maximum de marmottes en 30 secondes et attrape les rares marmottes carottes (+5 pts) dans ce jeu d'arcade rétro signé Cube de terre.">
-  <meta name="twitter:image" content="https://cubedeterre.com/assets/images/baniere.png">
+  <meta name="description" content="Jeu d'arcade rétro Tape la marmotte : attrape un maximum de marmottes en 30 secondes et guette les rares marmottes carottes (+5 pts).">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%2338bdf8'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Tape la marmotte (Arcade & Effets CSS)","description":"Projet JavaScript & CSS d'Éric Bertrand : jeu d'arcade rétro avec animations d'impact, marmottes carottes bonus, sons synthétisés et sauvegarde du record.","url":"https://cubedeterre.com/games/tapemarmotte/","inLanguage":"fr","isAccessibleForFree":true,"author":{"@type":"Person","name":"Éric Bertrand","url":"https://cubedeterre.com/"},"isPartOf":{"@type":"WebSite","name":"Portfolio Éric Bertrand — Cube de terre","url":"https://cubedeterre.com/"},"playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any"}</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
-
-<!-- Google Tag Manager (production uniquement : cubedeterre.com) -->
-<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({"page_type":"project","project_slug":"tapemarmotte","project_name":"Tape la marmotte","project_category":"arcade"});(function(w,d,s,l,i){var h=w.location.hostname;if(h!=='cubedeterre.com'&&h!=='www.cubedeterre.com'&&!/gtm_debug|gtm_preview/.test(w.location.search))return;w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-57S6MFZ5');</script>
-<!-- End Google Tag Manager -->
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-57S6MFZ5"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 
-  <header class="site-topbar">
-    <div class="topbar-left">
-      <div class="terminal-dots" aria-hidden="true">
-        <span class="dot dot-red"></span>
-        <span class="dot dot-yellow"></span>
-        <span class="dot dot-green"></span>
+  <div class="app-frame">
+    <header class="site-topbar">
+      <div class="topbar-left">
+        <div class="terminal-dots" aria-hidden="true">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <h1 class="topbar-title">Tape la marmotte</h1>
+        <a class="credit-link" href="https://cubedeterre.com/" target="_blank" rel="noopener noreferrer" title="Créé par Éric Bertrand — Cube de terre">Cube de terre ↗</a>
       </div>
-      <a class="back-link" href="../../index.html">← Cube de terre</a>
-      <span class="terminal-path" aria-hidden="true">~/games/tapemarmotte</span>
-    </div>
-    <div class="topbar-right">
-      <button id="sound-toggle" class="icon-btn" type="button" aria-pressed="true" title="Activer ou couper les effets sonores (touche M)">
-        <span id="sound-icon" aria-hidden="true">🔊</span>
-        <span id="sound-label">Son : ON</span>
-      </button>
-    </div>
-  </header>
+      <div class="topbar-right">
+        <button id="sound-toggle" class="icon-btn" type="button" aria-pressed="true" title="Activer ou couper les effets sonores (touche M)">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label">Son : ON</span>
+        </button>
+        <button id="fullscreen-toggle" class="icon-btn icon-btn-alt" type="button" aria-pressed="false" title="Plein écran (touche F)" hidden>
+          <span id="fullscreen-icon" aria-hidden="true">⛶</span>
+          <span id="fullscreen-label">Plein écran</span>
+        </button>
+      </div>
+    </header>
 
-  <main class="game-shell">
-    <section class="hero-intro">
-      <p class="badge">&lt;/&gt; Arcade · Effets spéciaux · Rétro</p>
-      <h1>Tape la marmotte</h1>
-      <p class="subtitle">Attrape un maximum de marmottes en <strong>30 secondes</strong>. Guette les <strong>marmottes carottes (+5 pts)</strong> — vite, les carottes sont rares !</p>
-    </section>
+    <main class="game-shell">
+      <section class="hud" aria-label="Tableau de bord de la partie">
+        <div class="hud-card">
+          <span class="hud-label">Score</span>
+          <strong id="score" class="hud-value">0</strong>
+        </div>
+        <div class="hud-card hud-card-accent">
+          <span class="hud-label">Record</span>
+          <strong id="high-score" class="hud-value">0</strong>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Série</span>
+          <strong id="combo" class="hud-value">×0</strong>
+        </div>
+        <div class="hud-card hud-card-timer" id="timer-card">
+          <span class="hud-label">Temps</span>
+          <strong class="hud-value"><span id="temps-restant">30</span><small>s</small></strong>
+        </div>
+      </section>
 
-    <section class="hud" aria-label="Tableau de bord de la partie">
-      <div class="hud-card">
-        <span class="hud-label">Score</span>
-        <strong id="score" class="hud-value">0</strong>
-      </div>
-      <div class="hud-card hud-card-accent">
-        <span class="hud-label">Record</span>
-        <strong id="high-score" class="hud-value">0</strong>
-      </div>
-      <div class="hud-card">
-        <span class="hud-label">Série</span>
-        <strong id="combo" class="hud-value">×0</strong>
-      </div>
-      <div class="hud-card hud-card-timer" id="timer-card">
-        <span class="hud-label">Temps</span>
-        <strong class="hud-value"><span id="temps-restant">30</span><small>s</small></strong>
-      </div>
-    </section>
-
-    <div class="timer-track" aria-hidden="true">
-      <div id="timer-bar" class="timer-bar"></div>
-    </div>
-
-    <section class="arena" id="arena" aria-label="Terrain de jeu Tape la marmotte">
-      <div id="grille-trous" class="grille-trous" aria-live="off">
-        <div class="trou" data-index="0"></div>
-        <div class="trou" data-index="1"></div>
-        <div class="trou" data-index="2"></div>
-        <div class="trou" data-index="3"></div>
-        <div class="trou" data-index="4"></div>
-        <div class="trou" data-index="5"></div>
-        <div class="trou" data-index="6"></div>
-        <div class="trou" data-index="7"></div>
-        <div class="trou" data-index="8"></div>
+      <div class="timer-track" aria-hidden="true">
+        <div id="timer-bar" class="timer-bar"></div>
       </div>
 
-      <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
-
-      <!-- Écran d'accueil -->
-      <div id="start-overlay" class="overlay-card">
-        <div class="preview-sprites" aria-hidden="true">
-          <figure class="sprite-chip">
-            <img src="assets/images/marmotedetourer.png?v=2" alt="">
-            <figcaption>Marmotte · <span>+1 pt</span></figcaption>
-          </figure>
-          <figure class="sprite-chip sprite-chip-bonus">
-            <img src="assets/images/marmotecarotte.png?v=2" alt="">
-            <figcaption>Carotte rare · <span>+5 pts</span></figcaption>
-          </figure>
+      <section class="arena" id="arena" aria-label="Terrain de jeu Tape la marmotte">
+        <div id="grille-trous" class="grille-trous" aria-live="off">
+          <div class="trou" data-index="0"></div>
+          <div class="trou" data-index="1"></div>
+          <div class="trou" data-index="2"></div>
+          <div class="trou" data-index="3"></div>
+          <div class="trou" data-index="4"></div>
+          <div class="trou" data-index="5"></div>
+          <div class="trou" data-index="6"></div>
+          <div class="trou" data-index="7"></div>
+          <div class="trou" data-index="8"></div>
         </div>
 
-        <div class="difficulty-group" role="group" aria-label="Vitesse du jeu">
-          <button type="button" class="diff-btn" data-mode="cool">Cool</button>
-          <button type="button" class="diff-btn active" data-mode="classique" aria-pressed="true">Classique</button>
-          <button type="button" class="diff-btn" data-mode="turbo">Turbo</button>
-        </div>
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
 
-        <button id="btn-demarrer" class="btn-primary" type="button">Démarrer la partie</button>
-        <p class="overlay-hint">Souris ou tactile · Touche <kbd>Espace</kbd> pour lancer</p>
-      </div>
+        <!-- Écran d'accueil -->
+        <div id="start-overlay" class="overlay-card">
+          <p class="badge">&lt;/&gt; Arcade · 30 secondes</p>
+          <p class="subtitle">Attrape un maximum de marmottes et guette les rares <strong>marmottes carottes (+5 pts)</strong> !</p>
 
-      <!-- Écran de fin de partie -->
-      <div id="gameover-overlay" class="overlay-card" aria-live="polite" hidden>
-        <p id="gameover-kicker" class="end-kicker">Temps écoulé</p>
-        <h2 id="gameover-title">Partie terminée !</h2>
-        <p class="final-score-line">Score final : <strong id="final-score">0</strong> <span id="final-unit">points</span></p>
-
-        <div class="stats-row">
-          <div class="stat-pill">
-            <span>Marmottes</span>
-            <strong id="stat-hits">0</strong>
+          <div id="leaderboard-box" class="leaderboard-box" aria-label="Top 3 des meilleurs scores" hidden>
+            <p class="leaderboard-title">🏆 Top 3 mondial</p>
+            <ol id="leaderboard-list" class="leaderboard-list"></ol>
           </div>
-          <div class="stat-pill stat-pill-carrot">
-            <span>Carottes +5</span>
-            <strong id="stat-carrots">0</strong>
+
+          <div class="preview-sprites" aria-hidden="true">
+            <figure class="sprite-chip">
+              <img src="assets/images/marmotedetourer.png" alt="">
+              <figcaption>Marmotte · <span>+1 pt</span></figcaption>
+            </figure>
+            <figure class="sprite-chip sprite-chip-bonus">
+              <img src="assets/images/marmotecarotte.png" alt="">
+              <figcaption>Carotte rare · <span>+5 pts</span></figcaption>
+            </figure>
           </div>
-          <div class="stat-pill">
-            <span>Meilleure série</span>
-            <strong id="stat-best-combo">0</strong>
+
+          <div class="difficulty-group" role="group" aria-label="Vitesse du jeu">
+            <button type="button" class="diff-btn" data-mode="cool" aria-pressed="false">Cool</button>
+            <button type="button" class="diff-btn active" data-mode="classique" aria-pressed="true">Classique</button>
+            <button type="button" class="diff-btn" data-mode="turbo" aria-pressed="false">Turbo</button>
           </div>
+
+          <button id="btn-demarrer" class="btn-primary" type="button">Démarrer la partie</button>
+          <p class="overlay-hint">Souris ou tactile · <kbd>Espace</kbd> lancer · <kbd>M</kbd> son</p>
         </div>
 
-        <div class="gameover-actions">
-          <button id="btn-partager" class="btn-secondary" type="button">Défier un ami</button>
-          <button id="btn-rejouer" class="btn-primary" type="button">Rejouer</button>
+        <!-- Écran de fin de partie -->
+        <div id="gameover-overlay" class="overlay-card" aria-live="polite" hidden>
+          <p id="gameover-kicker" class="end-kicker">Temps écoulé</p>
+          <h2 id="gameover-title">Partie terminée !</h2>
+          <p class="final-score-line">Score final : <strong id="final-score">0</strong> <span id="final-unit">points</span></p>
+
+          <div class="stats-row">
+            <div class="stat-pill">
+              <span>Marmottes</span>
+              <strong id="stat-hits">0</strong>
+            </div>
+            <div class="stat-pill stat-pill-carrot">
+              <span>Carottes +5</span>
+              <strong id="stat-carrots">0</strong>
+            </div>
+            <div class="stat-pill">
+              <span>Meilleure série</span>
+              <strong id="stat-best-combo">×0</strong>
+            </div>
+          </div>
+
+          <form id="save-score-form" class="save-score-form" autocomplete="off" hidden>
+            <input id="player-pseudo" class="pseudo-input" type="text" maxlength="20" minlength="2" placeholder="Ton pseudo..." aria-label="Ton pseudo pour enregistrer le score" required>
+            <button id="btn-enregistrer-score" class="btn-save" type="submit">Enregistrer</button>
+          </form>
+          <p id="save-score-status" class="save-score-status" role="status" aria-live="polite" hidden></p>
+
+          <div id="gameover-leaderboard" class="leaderboard-box leaderboard-box-compact" aria-label="Top 3 des meilleurs scores" hidden>
+            <ol id="gameover-leaderboard-list" class="leaderboard-list"></ol>
+          </div>
+
+          <div class="gameover-actions">
+            <button id="btn-partager" class="btn-secondary" type="button">Défier un ami</button>
+            <button id="btn-rejouer" class="btn-primary" type="button">Rejouer</button>
+          </div>
+          <button id="btn-changer-mode" class="btn-link" type="button">Changer de vitesse</button>
         </div>
-        <button id="btn-changer-mode" class="btn-link" type="button">Changer de vitesse</button>
-      </div>
-    </section>
+      </section>
+    </main>
+  </div>
 
-    <p class="controls-note">Astuce : enchaîne les touches sans rater une marmotte pour faire grimper ta série. Touche <kbd>M</kbd> pour couper le son.</p>
-  </main>
+  <img id="curseur-main" class="curseur-main" src="assets/images/main.png" alt="" aria-hidden="true">
 
-  <footer>
-    <p class="footer-brand">&copy; Éric Bertrand · <a href="../../index.html">Cube de terre</a></p>
-    <p id="contact">Contact : <a href="mailto:beric3069@gmail.com">beric3069@gmail.com</a></p>
-  </footer>
-
-  <img id="curseur-main" class="curseur-main" src="assets/images/main.png?v=2" alt="" aria-hidden="true">
-
-  <script src="../../share-score.js"></script>
-  <script src="script.js?v=2" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

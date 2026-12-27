@@ -1,4 +1,7 @@
 (() => {
+  // URL HTTPS de ton script PHP sur ton serveur distant (ne jamais mettre d'identifiants MySQL ici)
+  const API_SCORES_URL = "https://cubedeterre.com/server/api-scores.php";
+
   const DUREE_PARTIE = 30;
   const CHANCE_CAROTTE = 0.14;
   const MODES = {
@@ -7,13 +10,15 @@
     turbo: { label: "Turbo", delaiBase: 760, delaiMin: 430 }
   };
 
-  const IMAGE_MAIN = "assets/images/main.png?v=2";
-  const IMAGE_MAIN_TAPER = "assets/images/maintaper.png?v=2";
-  const IMAGE_MARMOTTE = "assets/images/marmotedetourer.png?v=2";
-  const IMAGE_CAROTTE = "assets/images/marmotecarotte.png?v=2";
+  const IMAGE_HERBE = "assets/images/herbe.png";
+  const IMAGE_TROU = "assets/images/trousmarmote.png";
+  const IMAGE_MAIN = "assets/images/main.png";
+  const IMAGE_MAIN_TAPER = "assets/images/maintaper.png";
+  const IMAGE_MARMOTTE = "assets/images/marmotedetourer.png";
+  const IMAGE_CAROTTE = "assets/images/marmotecarotte.png";
 
-  // Préchargement des images pour éviter tout clignotement
-  [IMAGE_MAIN, IMAGE_MAIN_TAPER, IMAGE_MARMOTTE, IMAGE_CAROTTE].forEach((src) => {
+  // Préchargement de toutes les images pour un affichage instantané dans l'iframe itch.io
+  [IMAGE_HERBE, IMAGE_TROU, IMAGE_MAIN, IMAGE_MAIN_TAPER, IMAGE_MARMOTTE, IMAGE_CAROTTE].forEach((src) => {
     const img = new Image();
     img.src = src;
   });
@@ -44,15 +49,27 @@
   const btnRejouer = document.getElementById("btn-rejouer");
   const btnPartager = document.getElementById("btn-partager");
   const btnChangerMode = document.getElementById("btn-changer-mode");
+  const leaderboardBox = document.getElementById("leaderboard-box");
+  const leaderboardList = document.getElementById("leaderboard-list");
+  const gameoverLeaderboard = document.getElementById("gameover-leaderboard");
+  const gameoverLeaderboardList = document.getElementById("gameover-leaderboard-list");
+  const saveScoreForm = document.getElementById("save-score-form");
+  const playerPseudoInput = document.getElementById("player-pseudo");
+  const btnEnregistrerScore = document.getElementById("btn-enregistrer-score");
+  const saveScoreStatus = document.getElementById("save-score-status");
   const diffButtons = Array.from(document.querySelectorAll(".diff-btn"));
   const soundToggle = document.getElementById("sound-toggle");
   const soundIcon = document.getElementById("sound-icon");
   const soundLabel = document.getElementById("sound-label");
+  const fullscreenToggle = document.getElementById("fullscreen-toggle");
+  const fullscreenIcon = document.getElementById("fullscreen-icon");
+  const fullscreenLabel = document.getElementById("fullscreen-label");
   const curseurMain = document.getElementById("curseur-main");
 
   // État du jeu
   let modeActuel = "classique";
   let enCours = false;
+  let enPauseOnglet = false;
   let score = 0;
   let highScore = lireHighScore();
   let combo = 0;
@@ -65,6 +82,8 @@
   let timerJeu = null;
   let timerMarmotte = null;
   let timerTaper = null;
+  let timerPartage = null;
+  let scoreEnregistreSurPartie = false;
   let marmotte = null;
 
   // Audio synthétisé léger (Web Audio API, zéro dépendance)
@@ -84,9 +103,9 @@
   function sauverHighScore(val) {
     try {
       localStorage.setItem("tapemarmotte-highscore", String(val));
-      localStorage.setItem("hight-score", String(val));
+      localStorage.setItem("high-score", String(val)); // deuxieme item pour itch.io
     } catch {
-      // Stockage local indisponible
+      // Stockage local indisponible (ex: iframe sandboxée ou navigation privée)
     }
   }
 
@@ -95,6 +114,22 @@
       return localStorage.getItem("tapemarmotte-sound") !== "off";
     } catch {
       return true;
+    }
+  }
+
+  function lirePseudoSauve() {
+    try {
+      return localStorage.getItem("tapemarmotte-pseudo") || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function sauverPseudo(pseudo) {
+    try {
+      localStorage.setItem("tapemarmotte-pseudo", pseudo);
+    } catch {
+      // Stockage local indisponible
     }
   }
 
@@ -115,31 +150,39 @@
 
   function assurerAudio() {
     if (!sonActif) return null;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return null;
-    if (!audioCtx) audioCtx = new AudioContextClass();
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
+    try {
+      const AudioContextClass = window.AudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch {
+      return null;
     }
-    return audioCtx;
   }
 
   function jouerTon(freqDebut, freqFin, duree, type = "sine", volume = 0.14, delai = 0) {
     const ctx = assurerAudio();
     if (!ctx) return;
-    const now = ctx.currentTime + delai;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freqDebut, now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqFin), now + duree);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duree);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duree + 0.02);
+    try {
+      const now = ctx.currentTime + delai;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqDebut, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqFin), now + duree);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duree);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duree + 0.02);
+    } catch {
+      // Ignore les erreurs audio transitoires en iframe
+    }
   }
 
   function sonTape(estCarotte) {
@@ -168,6 +211,37 @@
     }
   }
 
+  // Plein écran (affiché seulement si autorisé par le navigateur / l'iframe itch.io)
+  const pleinEcranDispo = Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+
+  function majBoutonPleinEcran() {
+    if (!fullscreenToggle || !pleinEcranDispo) return;
+    const actif = Boolean(document.fullscreenElement);
+    fullscreenToggle.setAttribute("aria-pressed", String(actif));
+    if (fullscreenIcon) fullscreenIcon.textContent = actif ? "✕" : "⛶";
+    if (fullscreenLabel) fullscreenLabel.textContent = actif ? "Quitter" : "Plein écran";
+  }
+
+  function basculerPleinEcran() {
+    if (!pleinEcranDispo) return;
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch {
+      // Bloqué par l'iframe
+    }
+  }
+
+  if (fullscreenToggle && pleinEcranDispo) {
+    fullscreenToggle.hidden = false;
+    fullscreenToggle.addEventListener("click", basculerPleinEcran);
+    document.addEventListener("fullscreenchange", majBoutonPleinEcran);
+    majBoutonPleinEcran();
+  }
+
   // Curseur main (uniquement souris desktop dans l'arène pendant la partie)
   const estPointeurFin = window.matchMedia("(pointer: fine)").matches;
 
@@ -177,22 +251,29 @@
     document.body.classList.remove("curseur-perso-actif");
   }
 
-  if (curseurMain && estPointeurFin) {
-    arena.addEventListener("pointermove", (event) => {
-      if (!enCours || event.pointerType !== "mouse") return;
-      curseurMain.style.left = `${event.clientX}px`;
-      curseurMain.style.top = `${event.clientY}px`;
-      curseurMain.classList.add("visible");
-      document.body.classList.add("curseur-perso-actif");
-    });
+  function positionnerCurseurMain(event) {
+    if (!curseurMain || !enCours || event.pointerType !== "mouse") return;
+    curseurMain.style.left = `${event.clientX}px`;
+    curseurMain.style.top = `${event.clientY}px`;
+    curseurMain.classList.add("visible");
+    document.body.classList.add("curseur-perso-actif");
+  }
 
+  if (curseurMain && estPointeurFin) {
+    arena.addEventListener("pointerenter", positionnerCurseurMain);
+    arena.addEventListener("pointermove", positionnerCurseurMain);
     arena.addEventListener("pointerleave", cacherCurseurMain);
     arena.addEventListener("pointerdown", (event) => {
       if (!enCours || event.pointerType !== "mouse") return;
+      positionnerCurseurMain(event);
       taperMain();
       jouerTon(160, 85, 0.05, "sine", 0.06, 0);
     });
   }
+
+  // Empêche le menu contextuel et le glisser-déposer parasiter dans l'arène
+  arena.addEventListener("contextmenu", (event) => event.preventDefault());
+  arena.addEventListener("dragstart", (event) => event.preventDefault());
 
   function taperMain() {
     if (!curseurMain || !curseurMain.classList.contains("visible")) return;
@@ -255,23 +336,24 @@
   function animerChuteMarmotte() {
     if (!marmotte) return;
     const rect = marmotte.getBoundingClientRect();
+    const arenaRect = arena.getBoundingClientRect();
     const clone = document.createElement("div");
     clone.className = "marmotte-frappee";
-    clone.style.left = `${rect.left}px`;
-    clone.style.top = `${rect.top}px`;
+    clone.style.left = `${rect.left - arenaRect.left}px`;
+    clone.style.top = `${rect.top - arenaRect.top}px`;
     clone.style.width = `${rect.width}px`;
     clone.style.height = `${rect.height}px`;
     clone.style.backgroundImage = marmotte.style.backgroundImage;
 
-    document.body.appendChild(clone);
+    fxLayer.appendChild(clone);
     clone.addEventListener("animationend", () => clone.remove(), { once: true });
   }
 
   function programmerProchaineMarmotte() {
     clearTimeout(timerMarmotte);
-    if (!enCours) return;
+    if (!enCours || enPauseOnglet) return;
     timerMarmotte = setTimeout(() => {
-      if (!enCours) return;
+      if (!enCours || enPauseOnglet) return;
       // Si la marmotte précédente n'a pas été frappée, la série retombe à 0
       if (!marmotteFrappeeSurTour && combo > 0) {
         combo = 0;
@@ -279,6 +361,21 @@
       }
       placerMarmotte();
     }, calculerDelaiApparition());
+  }
+
+  function lancerHorlogeJeu() {
+    clearInterval(timerJeu);
+    timerJeu = setInterval(() => {
+      if (!enCours || enPauseOnglet) return;
+      tempsRestant -= 1;
+      if (tempsRestant > 0 && tempsRestant <= 5) {
+        sonTick();
+      }
+      majHud();
+      if (tempsRestant <= 0) {
+        terminerPartie();
+      }
+    }, 1000);
   }
 
   function placerMarmotte() {
@@ -326,6 +423,7 @@
     if (combo > bestCombo) bestCombo = combo;
 
     if (event.pointerType === "mouse") {
+      positionnerCurseurMain(event);
       taperMain();
     }
 
@@ -340,8 +438,166 @@
     placerMarmotte();
   }
 
+  function formaterDateRecord(dateSql) {
+    if (!dateSql) return "";
+    const parsed = new Date(String(dateSql).replace(" ", "T"));
+    if (Number.isNaN(parsed.getTime())) return String(dateSql).slice(0, 10);
+    return parsed.toLocaleDateString("fr-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    });
+  }
+
+  function remplirListeTopScores(listeEl, containerEl, topScores) {
+    if (!listeEl || !containerEl) return;
+    listeEl.innerHTML = "";
+    const podium = Array.isArray(topScores) ? topScores.slice(0, 3) : [];
+    if (podium.length === 0) {
+      containerEl.hidden = true;
+      return;
+    }
+
+    const medailles = ["🥇", "🥈", "🥉"];
+    podium.forEach((entry, idx) => {
+      if (!entry || !entry.pseudo || typeof entry.score !== "number") return;
+      const li = document.createElement("li");
+      li.className = `leaderboard-item rank-${idx + 1}`;
+
+      const topRow = document.createElement("div");
+      topRow.className = "lb-top-row";
+
+      const medal = document.createElement("span");
+      medal.className = "lb-medal";
+      medal.setAttribute("aria-hidden", "true");
+      medal.textContent = medailles[idx] || `#${idx + 1}`;
+
+      const pseudoSpan = document.createElement("span");
+      pseudoSpan.className = "lb-pseudo";
+      pseudoSpan.textContent = entry.pseudo;
+      pseudoSpan.title = entry.pseudo;
+
+      topRow.appendChild(medal);
+      topRow.appendChild(pseudoSpan);
+
+      const meta = document.createElement("div");
+      meta.className = "lb-meta-row";
+
+      const scoreSpan = document.createElement("span");
+      scoreSpan.className = "lb-meta";
+      scoreSpan.textContent = `${entry.score} ${entry.score > 1 ? "pts" : "pt"}`;
+
+      const modeKey = typeof entry.mode === "string" && MODES[entry.mode] ? entry.mode : "classique";
+      const modeSpan = document.createElement("span");
+      modeSpan.className = `lb-mode mode-${modeKey}`;
+      modeSpan.textContent = MODES[modeKey].label;
+
+      meta.appendChild(scoreSpan);
+      meta.appendChild(modeSpan);
+
+      li.appendChild(topRow);
+      li.appendChild(meta);
+
+      const dateTexte = formaterDateRecord(entry.date);
+      if (dateTexte) {
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "lb-date";
+        dateSpan.textContent = dateTexte;
+        li.appendChild(dateSpan);
+      }
+
+      listeEl.appendChild(li);
+    });
+
+    containerEl.hidden = listeEl.children.length === 0;
+  }
+
+  function afficherTopScores(topScores) {
+    remplirListeTopScores(leaderboardList, leaderboardBox, topScores);
+    remplirListeTopScores(gameoverLeaderboardList, gameoverLeaderboard, topScores);
+  }
+
+  function extraireTopScores(data) {
+    if (data && Array.isArray(data.top)) return data.top;
+    if (data && data.record) return [data.record];
+    return [];
+  }
+
+  async function chargerRecordMondial() {
+    if (!API_SCORES_URL || (!leaderboardBox && !gameoverLeaderboard)) return;
+    try {
+      const res = await fetch(API_SCORES_URL, { method: "GET", cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok) {
+        afficherTopScores(extraireTopScores(data));
+      }
+    } catch {
+      // Serveur distant injoignable ou hors ligne : le jeu reste 100 % jouable
+    }
+  }
+
+  function afficherStatutEnregistrement(message, estErreur = false) {
+    if (!saveScoreStatus) return;
+    saveScoreStatus.textContent = message;
+    saveScoreStatus.classList.toggle("error", estErreur);
+    saveScoreStatus.hidden = !message;
+  }
+
+  async function soumettreScoreDistant(event) {
+    event.preventDefault();
+    if (!API_SCORES_URL || !playerPseudoInput || !btnEnregistrerScore || scoreEnregistreSurPartie) return;
+
+    const pseudo = playerPseudoInput.value.trim();
+    if (pseudo.length < 2 || pseudo.length > 20) {
+      afficherStatutEnregistrement("Entre un pseudo de 2 à 20 caractères.", true);
+      playerPseudoInput.focus();
+      return;
+    }
+
+    sauverPseudo(pseudo);
+    btnEnregistrerScore.disabled = true;
+    btnEnregistrerScore.textContent = "Envoi...";
+    afficherStatutEnregistrement("");
+
+    try {
+      const res = await fetch(API_SCORES_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pseudo, score, mode: modeActuel })
+      });
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data || !data.ok) {
+        throw new Error(data?.error || "Envoi refusé par le serveur.");
+      }
+
+      scoreEnregistreSurPartie = true;
+      const top = extraireTopScores(data);
+      if (top.length > 0) {
+        afficherTopScores(top);
+      }
+      if (saveScoreForm) saveScoreForm.hidden = true;
+      const rangPodium = top.findIndex((entry) => entry && entry.pseudo === pseudo);
+      const medailles = ["🥇", "🥈", "🥉"];
+      afficherStatutEnregistrement(
+        rangPodium >= 0
+          ? `${medailles[rangPodium]} Score enregistré ! Tu es #${rangPodium + 1} du Top 3 mondial !`
+          : `✓ Meilleur score enregistré pour ${pseudo} !`
+      );
+    } catch (err) {
+      btnEnregistrerScore.disabled = false;
+      btnEnregistrerScore.textContent = "Enregistrer";
+      afficherStatutEnregistrement(
+        err instanceof Error && err.message ? err.message : "Serveur injoignable pour le moment.",
+        true
+      );
+    }
+  }
+
   function terminerPartie() {
     enCours = false;
+    enPauseOnglet = false;
     clearInterval(timerJeu);
     clearTimeout(timerMarmotte);
     timerJeu = null;
@@ -371,8 +627,29 @@
     statCarrotsEl.textContent = String(carrots);
     statBestComboEl.textContent = `×${bestCombo}`;
 
+    if (btnPartager) {
+      clearTimeout(timerPartage);
+      btnPartager.textContent = "Défier un ami";
+    }
+
+    scoreEnregistreSurPartie = false;
+    afficherStatutEnregistrement("");
+    if (saveScoreForm && btnEnregistrerScore && playerPseudoInput) {
+      const peutEnregistrer = Boolean(API_SCORES_URL) && score > 0;
+      saveScoreForm.hidden = !peutEnregistrer;
+      btnEnregistrerScore.disabled = false;
+      btnEnregistrerScore.textContent = "Enregistrer";
+      if (!playerPseudoInput.value) {
+        playerPseudoInput.value = lirePseudoSauve();
+      }
+    }
+
     gameoverOverlay.hidden = false;
-    btnRejouer.focus();
+    if (saveScoreForm && !saveScoreForm.hidden && playerPseudoInput && !playerPseudoInput.value) {
+      playerPseudoInput.focus();
+    } else {
+      btnRejouer.focus();
+    }
   }
 
   function demarrerJeu() {
@@ -381,10 +658,10 @@
     clearInterval(timerJeu);
     clearTimeout(timerMarmotte);
     marmotte?.remove();
-    document.querySelectorAll(".marmotte-frappee").forEach((el) => el.remove());
     fxLayer.innerHTML = "";
 
     enCours = true;
+    enPauseOnglet = false;
     score = 0;
     combo = 0;
     bestCombo = 0;
@@ -411,18 +688,93 @@
 
     majHud();
     placerMarmotte();
-
-    timerJeu = setInterval(() => {
-      tempsRestant -= 1;
-      if (tempsRestant > 0 && tempsRestant <= 5) {
-        sonTick();
-      }
-      majHud();
-      if (tempsRestant <= 0) {
-        terminerPartie();
-      }
-    }, 1000);
+    lancerHorlogeJeu();
   }
+
+  // Partage autonome (fonctionne 100 % hors ligne / dans l'iframe itch.io)
+  function copierTexteFallback(texte) {
+    const zone = document.createElement("textarea");
+    zone.value = texte;
+    zone.setAttribute("readonly", "");
+    zone.style.position = "fixed";
+    zone.style.opacity = "0";
+    zone.style.pointerEvents = "none";
+    document.body.appendChild(zone);
+    zone.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    zone.remove();
+    return ok;
+  }
+
+  async function partagerScoreAutonome() {
+    const unite = score > 1 ? "points" : "point";
+    const modeLabel = MODES[modeActuel]?.label || "Classique";
+    const texte = `🐹 J'ai marqué ${score} ${unite} à Tape la marmotte (mode ${modeLabel}, meilleure série ×${bestCombo}) ! Peux-tu battre mon score ?`;
+
+    if (typeof window.partagerScore === "function") {
+      window.partagerScore({
+        nomJeu: "Tape la marmotte",
+        score,
+        unite,
+        bouton: btnPartager
+      });
+      return;
+    }
+
+    let partageReussi = false;
+
+    if (!estPointeurFin && navigator.share) {
+      try {
+        await navigator.share({ title: "Tape la marmotte", text: texte });
+        partageReussi = true;
+      } catch {
+        // Utilisateur a annulé ou partage bloqué par l'iframe -> fallback copie
+      }
+    }
+
+    if (!partageReussi) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(texte);
+          partageReussi = true;
+        } else {
+          partageReussi = copierTexteFallback(texte);
+        }
+      } catch {
+        partageReussi = copierTexteFallback(texte);
+      }
+    }
+
+    if (btnPartager) {
+      clearTimeout(timerPartage);
+      btnPartager.textContent = partageReussi ? "Score copié ! ✓" : `Score : ${score} pts`;
+      timerPartage = setTimeout(() => {
+        btnPartager.textContent = "Défier un ami";
+      }, 2200);
+    }
+  }
+
+  // Gestion propre de la perte de focus / changement d'onglet dans l'iframe itch.io
+  window.addEventListener("blur", cacherCurseurMain);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      cacherCurseurMain();
+      if (enCours) {
+        enPauseOnglet = true;
+        clearInterval(timerJeu);
+        clearTimeout(timerMarmotte);
+      }
+    } else if (enCours && enPauseOnglet) {
+      enPauseOnglet = false;
+      lancerHorlogeJeu();
+      programmerProchaineMarmotte();
+    }
+  });
 
   // Sélection de vitesse
   diffButtons.forEach((btn) => {
@@ -459,32 +811,38 @@
   }
 
   if (btnPartager) {
-    btnPartager.addEventListener("click", () => {
-      if (typeof partagerScore === "function") {
-        partagerScore({
-          nomJeu: "Tape la marmotte",
-          score,
-          unite: score > 1 ? "points" : "point",
-          bouton: btnPartager
-        });
-      }
-    });
+    btnPartager.addEventListener("click", partagerScoreAutonome);
   }
 
-  // Raccourcis clavier (Espace pour démarrer/rejouer, M pour le son)
+  if (saveScoreForm) {
+    saveScoreForm.addEventListener("submit", soumettreScoreDistant);
+  }
+
+  // Raccourcis clavier (Espace pour démarrer/rejouer, M pour le son, F pour plein écran)
   document.addEventListener("keydown", (event) => {
-    if (event.key.toLowerCase() === "m") {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+    const key = event.key.toLowerCase();
+
+    if (key === "m") {
       sonActif = !sonActif;
       sauverPreferenceSon(sonActif);
       majBoutonSon();
       return;
     }
 
-    if (event.code === "Space" && !enCours && (!startOverlay.hidden || !gameoverOverlay.hidden)) {
-      const tag = document.activeElement?.tagName;
+    if (key === "f" && pleinEcranDispo && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      basculerPleinEcran();
+      return;
+    }
+
+    if (event.code === "Space") {
       if (tag !== "BUTTON" && tag !== "A") {
         event.preventDefault();
-        demarrerJeu();
+        if (!enCours && (!startOverlay.hidden || !gameoverOverlay.hidden)) {
+          demarrerJeu();
+        }
       }
     }
   });
@@ -492,4 +850,5 @@
   // Initialisation affichage
   majBoutonSon();
   majHud();
+  chargerRecordMondial();
 })();
