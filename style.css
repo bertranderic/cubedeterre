@@ -443,6 +443,33 @@ h1 {
   gap: 10px;
 }
 
+.newsletter-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.newsletter-status {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.newsletter-status.is-success {
+  color: #4ade80;
+}
+
+.newsletter-status.is-error {
+  color: #f87171;
+}
+
+.newsletter button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .seo-about {
   width: min(980px, 100%);
   margin: 18px auto 0;

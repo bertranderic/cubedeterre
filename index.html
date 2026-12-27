@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 
     <title>Cube de terre — Portfolio Éric Bertrand</title>
 
@@ -209,12 +209,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </section>
 
     <section id="section-2" class="panel">
-      <form name="Abonnement" class="newsletter" netlify>
+      <form name="Abonnement" class="newsletter" action="server/api-newsletter.php" method="post">
         <label for="abonner">Suivre mes nouveaux projets de programmation</label>
         <div class="newsletter-row">
           <input id="abonner" name="email" type="email" placeholder="Votre adresse email" autocomplete="email" required>
           <button type="submit">S'abonner</button>
         </div>
+        <div class="newsletter-hp" aria-hidden="true">
+          <label for="newsletter-website">Site web</label>
+          <input id="newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <p id="newsletter-status" class="newsletter-status" role="status" aria-live="polite" hidden></p>
       </form>
       <div class="seo-about">
         <h2>À propos du programmeur · Cube de terre</h2>
@@ -281,8 +286,52 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       const newsletterForm = document.querySelector('form[name="Abonnement"]');
       if (newsletterForm) {
-        newsletterForm.addEventListener("submit", () => {
-          pushEvent("newsletter_signup", { form_name: "Abonnement" });
+        const emailInput = newsletterForm.querySelector('input[name="email"]');
+        const honeypotInput = newsletterForm.querySelector('input[name="website"]');
+        const submitBtn = newsletterForm.querySelector('button[type="submit"]');
+        const statusEl = document.getElementById("newsletter-status");
+        const setStatus = (msg, type) => {
+          if (!statusEl) return;
+          statusEl.textContent = msg;
+          statusEl.className = "newsletter-status" + (type ? " is-" + type : "");
+          statusEl.hidden = !msg;
+        };
+
+        newsletterForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const email = (emailInput?.value || "").trim();
+          if (!email) {
+            setStatus("Veuillez saisir une adresse email valide.", "error");
+            return;
+          }
+
+          if (submitBtn) submitBtn.disabled = true;
+          setStatus("Envoi en cours...", "");
+
+          try {
+            const response = await fetch(newsletterForm.getAttribute("action") || "server/api-newsletter.php", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email,
+                website: honeypotInput ? honeypotInput.value : ""
+              })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (response.ok && data.ok) {
+              setStatus(data.message || "Merci ! Ton inscription est bien enregistrée.", "success");
+              if (!data.already_subscribed) {
+                pushEvent("newsletter_signup", { form_name: "Abonnement" });
+                if (emailInput) emailInput.value = "";
+              }
+            } else {
+              setStatus(data.error || "Impossible d'enregistrer ton inscription pour le moment.", "error");
+            }
+          } catch {
+            setStatus("Erreur de connexion au serveur. Réessaie dans un instant.", "error");
+          } finally {
+            if (submitBtn) submitBtn.disabled = false;
+          }
         });
       }
 
