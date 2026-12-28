@@ -50,6 +50,11 @@ body {
   gap: 10px;
 }
 
+#canvas-stage {
+  position: relative;
+  width: 100%;
+}
+
 canvas {
   display: block;
   width: 100%;
@@ -60,6 +65,296 @@ canvas {
   box-shadow: 0 0 30px rgba(255,255,255,0.12);
   border: 1px solid rgba(255,255,255,0.12);
   touch-action: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+#start-overlay,
+#gameover-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(3px);
+  z-index: 10;
+}
+
+#start-overlay[hidden],
+#gameover-overlay[hidden] {
+  display: none;
+}
+
+.overlay-card {
+  width: min(460px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(14, 16, 22, 0.94);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.start-card {
+  width: min(560px, 100%);
+  align-items: stretch;
+}
+
+#start-title {
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(38px, 7.5vw, 58px) "BebasCustom", Arial, sans-serif;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: var(--white);
+}
+
+.start-controls {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(13px, 2.8vw, 16px);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+#start-button {
+  align-self: center;
+  min-width: 180px;
+  padding: 10px 28px;
+  min-height: 46px;
+  border: 2px solid var(--green);
+  border-radius: 10px;
+  background: var(--green);
+  color: #000;
+  font: 700 clamp(18px, 4vw, 22px) "KanitCustom", Arial, sans-serif;
+  letter-spacing: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#start-button:hover {
+  filter: brightness(1.08);
+}
+
+#start-button:active {
+  transform: scale(0.97);
+}
+
+.start-leaderboard-list {
+  max-height: 230px;
+}
+
+@media (min-width: 520px) {
+  .start-leaderboard-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 8px;
+  }
+
+  .start-leaderboard-list .leaderboard-empty {
+    grid-column: 1 / -1;
+  }
+}
+
+#gameover-title {
+  margin: 0;
+  text-align: center;
+  font: 400 clamp(36px, 7vw, 54px) "BebasCustom", Arial, sans-serif;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: var(--red);
+}
+
+#gameover-summary {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(14px, 3vw, 18px);
+  color: var(--white);
+}
+
+#score-form {
+  display: flex;
+  gap: 8px;
+}
+
+#player-pseudo {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  font: 400 16px "KanitCustom", Arial, sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+
+#player-pseudo:focus {
+  outline: 2px solid var(--green);
+  border-color: var(--green);
+}
+
+#save-score-btn {
+  padding: 10px 16px;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  background: var(--green);
+  color: #000;
+  font: 700 15px "KanitCustom", Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+#save-score-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.score-status {
+  margin: 0;
+  min-height: 1.2em;
+  text-align: center;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.score-status.ok {
+  color: var(--green);
+}
+
+.score-status.error {
+  color: #ff7b72;
+}
+
+.leaderboard-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.leaderboard-box h3 {
+  margin: 0;
+  text-align: center;
+  font: 400 22px "BebasCustom", Arial, sans-serif;
+  letter-spacing: 1.5px;
+  color: #ffd60a;
+}
+
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 190px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 14px;
+}
+
+.leaderboard-row.is-me {
+  background: rgba(60, 255, 120, 0.2);
+  border: 1px solid rgba(60, 255, 120, 0.65);
+}
+
+.lb-rank {
+  font-weight: 700;
+  color: #ffd60a;
+}
+
+.lb-pseudo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-level {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.lb-score {
+  font-weight: 700;
+  color: var(--green);
+}
+
+.leaderboard-empty {
+  text-align: center;
+  padding: 8px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.gameover-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#restart-button,
+#share-score-button {
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 8px;
+  font: 700 clamp(14px, 3.5vw, 16px) "KanitCustom", Arial, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+#restart-button {
+  border: 2px solid var(--white);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--white);
+}
+
+#restart-button:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+#share-score-button {
+  border: 2px solid var(--green);
+  color: #000;
+  background: var(--green);
+}
+
+#share-score-button[hidden] {
+  display: none;
 }
 
 #mobile-controls {
@@ -90,25 +385,4 @@ canvas {
 .ctrl-btn.active {
   transform: scale(0.96);
   background: rgba(60, 255, 120, 0.4);
-}
-
-#share-score-button {
-  position: absolute;
-  left: 50%;
-  bottom: 78px;
-  transform: translateX(-50%);
-  padding: 10px 18px;
-  min-height: 44px;
-  border: 2px solid var(--green);
-  border-radius: 8px;
-  color: #000;
-  background: var(--green);
-  font: 700 clamp(14px, 4vw, 18px) "KanitCustom", Arial, sans-serif;
-  cursor: pointer;
-  touch-action: manipulation;
-  white-space: nowrap;
-}
-
-#share-score-button[hidden] {
-  display: none;
 }
